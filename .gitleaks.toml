@@ -18,4 +18,6 @@ commits = []
 regexTarget = "match"
 regexes = [
   '''dev-only-change-me-[0-9a-fA-F]+''',
+  '''4d417b736472e804fd99a8689e537b9a15ab0ea5b048683ffeb577bc6ef3e586''',
+  '''4d29eedd8ea2a2b0b477fa964e3edf9a52b7b5e2bf18d2c6fcadf83069125071''',
 ]
