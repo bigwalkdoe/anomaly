@@ -19,6 +19,7 @@ async def setup_db():
         await ensure_default_rbac(session)
         await session.commit()
     yield
+    await engine.dispose()
 
 
 @pytest_asyncio.fixture
