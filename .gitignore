@@ -40,3 +40,7 @@ secrets.*
 node_modules/
 *.tsbuildinfo
 .superpowers/
+
+.secrets.baseline
+docs/codebase-notes.md
+docs/superpowers/
