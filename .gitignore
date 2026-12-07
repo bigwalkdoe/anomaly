@@ -44,3 +44,10 @@ node_modules/
 .secrets.baseline
 docs/codebase-notes.md
 docs/superpowers/
+
+# Migrated to private repo
+apps/
+packages/
+infra/
+deploy/
+docker-compose*.yml
