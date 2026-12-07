@@ -45,9 +45,3 @@ node_modules/
 docs/codebase-notes.md
 docs/superpowers/
 
-# Migrated to private repo
-apps/
-packages/
-infra/
-deploy/
-docker-compose*.yml
