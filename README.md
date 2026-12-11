@@ -6,7 +6,7 @@
 [![Node](https://img.shields.io/badge/node-22%2B-339933.svg)](apps/web/package.json)
 
 **Anomaly is an open-source control plane for governed security operations.**  
-It brings engagements, scope, policy-aware execution, evidence, audit trails, and reporting into one multi-user platform—built for teams that need more than a collection of scanner wrappers.
+It brings engagements, scope, policy-aware execution, evidence, audit trails, and reporting into one multi-user platform,built for teams that need more than a collection of scanner wrappers.
 
 > **Pre-production / active development.**  
 > Anomaly has real foundations and active hardening, but it is **not production-ready**. Full tenancy enforcement, complete governed execution across every entry point, hardened isolated runners, and end-to-end evidence/report integrity are still in progress.
@@ -15,11 +15,11 @@ It brings engagements, scope, policy-aware execution, evidence, audit trails, an
 
 Most security tooling stops at “run a tool, get output.” Anomaly is being built around the operational controls that make security work defensible:
 
-- **Scope-aware execution** — targets are evaluated against engagement scope before runs are enqueued.
-- **Policy before execution** — shared policy/manifest/enqueue flow, with worker-side re-validation before execution.
-- **Audit by default** — sensitive actions emit audit events, including execution, evidence, report, and schedule flows.
-- **Evidence and traceability** — runs, evidence, and reports carry provenance/traceability metadata in supported flows.
-- **Multi-user control plane** — RBAC primitives, engagement membership semantics, and tenant/no-leak hardening are actively being enforced.
+- **Scope-aware execution**, targets are evaluated against engagement scope before runs are enqueued.
+- **Policy before execution**, shared policy/manifest/enqueue flow, with worker-side re-validation before execution.
+- **Audit by default**, sensitive actions emit audit events, including execution, evidence, report, and schedule flows.
+- **Evidence and traceability**, runs, evidence, and reports carry provenance/traceability metadata in supported flows.
+- **Multi-user control plane**, RBAC primitives, engagement membership semantics, and tenant/no-leak hardening are actively being enforced.
 
 ## Governed execution flow
 
@@ -52,11 +52,11 @@ The goal is simple: every assessment action should be attributable, scoped, poli
 
 Anomaly is intentionally honest about what is not done yet:
 
-- **Tenancy depth** — Organization/Workspace foundation exists, but consistent server-side enforcement across every API, WebSocket, export, and worker surface is still incomplete.
-- **Complete governed execution** — approvals/policy/manifest/enqueue controls and worker-side re-validation are shipped in supported flows; approval coverage across every execution entry point, full job lifecycle controls, and hardened isolated runner containment/limits remain.
-- **Evidence/report integrity** — SHA/provenance metadata, evidence integrity endpoints, and report traceability work in supported flows; comprehensive object-store checksum verification, retention enforcement wiring, and fully verifiable end-to-end traceability remain.
-- **Platform breadth** — asset intelligence, incident/defensive workflows, full vulnerability lifecycle, workflow engine, AI sessions/metering/policy-gated actions, compliance mappings, billing/entitlements.
-- **Production hardening** — CSP, metrics auth, WS token handling, upload limits, runner isolation defaults, tenant/no-leak checks, and request idempotency are in place; session/browser hardening, dependency/security remediation SLAs, staging/monitoring/backup-recovery automation, and authenticated runtime QA remain.
+- **Tenancy depth**, Organization/Workspace foundation exists, but consistent server-side enforcement across every API, WebSocket, export, and worker surface is still incomplete.
+- **Complete governed execution**, approvals/policy/manifest/enqueue controls and worker-side re-validation are shipped in supported flows; approval coverage across every execution entry point, full job lifecycle controls, and hardened isolated runner containment/limits remain.
+- **Evidence/report integrity**, SHA/provenance metadata, evidence integrity endpoints, and report traceability work in supported flows; comprehensive object-store checksum verification, retention enforcement wiring, and fully verifiable end-to-end traceability remain.
+- **Platform breadth**, asset intelligence, incident/defensive workflows, full vulnerability lifecycle, workflow engine, AI sessions/metering/policy-gated actions, compliance mappings, billing/entitlements.
+- **Production hardening**, CSP, metrics auth, WS token handling, upload limits, runner isolation defaults, tenant/no-leak checks, and request idempotency are in place; session/browser hardening, dependency/security remediation SLAs, staging/monitoring/backup-recovery automation, and authenticated runtime QA remain.
 
 ## Quick start
 
@@ -121,7 +121,7 @@ Local URLs:
 
 ### Production-style compose
 
-`docker-compose.prod.yml` provides a fuller multi-service stack (API/web/worker/runner images, required secrets). Treat it as evolving infrastructure—review security, networking, secrets, and hardening before use.
+`docker-compose.prod.yml` provides a fuller multi-service stack (API/web/worker/runner images, required secrets). Treat it as evolving infrastructure,review security, networking, secrets, and hardening before use.
 
 ## Architecture
 
@@ -178,15 +178,15 @@ Planning references:
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) for the security policy and reporting process. If you discover a vulnerability, follow the private disclosure process documented there—do not open a public issue for sensitive security reports.
+See [SECURITY.md](SECURITY.md) for the security policy and reporting process. If you discover a vulnerability, follow the private disclosure process documented there,do not open a public issue for sensitive security reports.
 
 ## Roadmap
 
-1. **Stabilization** — keep migration, lint/type/test parity green; keep CI/security gates actionable.
-2. **Governed vertical slice** — tenant-aware, policy-gated, scope-validated execution with approvals, evidence integrity/provenance, and traceable reporting.
-3. **Tenancy & enforcement** — enforce the existing Organization/Workspace foundation consistently across API, WebSocket, exports, and workers.
-4. **Execution hardening** — real isolated runner containment, limits, and policy-before-execution controls.
-5. **Platform expansion** — asset intelligence, defensive workflows, workflow engine, richer AI governance, compliance outputs, and commercial/entitlement model.
+1. **Stabilization**, keep migration, lint/type/test parity green; keep CI/security gates actionable.
+2. **Governed vertical slice**, tenant-aware, policy-gated, scope-validated execution with approvals, evidence integrity/provenance, and traceable reporting.
+3. **Tenancy & enforcement**, enforce the existing Organization/Workspace foundation consistently across API, WebSocket, exports, and workers.
+4. **Execution hardening**, real isolated runner containment, limits, and policy-before-execution controls.
+5. **Platform expansion**, asset intelligence, defensive workflows, workflow engine, richer AI governance, compliance outputs, and commercial/entitlement model.
 
 ## License
 
