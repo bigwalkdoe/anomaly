@@ -126,12 +126,12 @@ jobs:
           pip install uv pip-audit safety
       - name: Export project-managed dependencies
         run: |
-          uv export --format requirements-txt --no-hashes --all-packages > project-requirements.txt
+          uv export --format requirements-txt --no-hashes --all-packages --no-header --no-annotate --no-editable > project-requirements.txt
       - name: Run pip-audit (project-managed dependencies)
         run: |
           set -e
-          pip-audit -r project-requirements.txt -f json -o pip-audit-results.json || status=$?
-          pip-audit -r project-requirements.txt || true
+          pip-audit -r project-requirements.txt --skip-editable -f json -o pip-audit-results.json || status=$?
+          pip-audit -r project-requirements.txt --skip-editable || true
           exit ${status:-0}
       - name: Run Safety (best-effort, informational)
         continue-on-error: true
