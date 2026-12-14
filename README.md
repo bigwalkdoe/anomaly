@@ -168,13 +168,6 @@ CI runs lint, typecheck, tests, Docker/build checks, web checks, Bandit, depende
 - [Security Policy](SECURITY.md)
 - [Production Readiness Checklist](docs/PRODUCTION_READINESS.md)
 - [Task Tracker](TASKS.md)
-- [Specs & Plans](docs/superpowers/)
-
-Planning references:
-
-- [Full platform gap analysis](docs/superpowers/plans/2026-11-10-anomaly-full-platform-gap-analysis.md)
-- [Full platform implementation spec](docs/superpowers/plans/2026-11-10-anomaly-full-platform-implementation-spec.md)
-- [Full platform design blueprint](docs/superpowers/specs/2026-11-10-anomaly-full-platform-design-blueprint.md)
 
 ## Security
 
