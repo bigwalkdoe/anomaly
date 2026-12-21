@@ -17,7 +17,7 @@ from anomaly_core.models import LoginAttempt, MFASecret, Role, RoleName, User
 from anomaly_core.rbac import ensure_default_rbac
 from anomaly_core.tenancy import get_user_memberships
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from anomaly_api.deps import CurrentUser, DbSession, get_optional_user
 from anomaly_api.schemas.auth import (
@@ -31,6 +31,10 @@ from anomaly_api.schemas.auth import (
 )
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+# Stable key for the transaction-scoped advisory lock that serializes
+# first-user bootstrap across concurrent registration requests.
+_BOOTSTRAP_LOCK_KEY = 0x414E4F4D
 
 
 async def _ensure_roles(db: DbSession) -> None:
@@ -64,6 +68,22 @@ async def _issue_tokens(db: DbSession, user: User) -> TokenResponse:
     return TokenResponse(access_token=access, refresh_token=refresh)
 
 
+async def _is_first_user(db: DbSession) -> bool:
+    """Return True only for the single request allowed to bootstrap the admin user.
+
+    The count and the insert must be serialized: two concurrent first
+    registrations could otherwise both observe an empty user table and both
+    become administrators. The advisory lock is transaction-scoped, so it is
+    held until this request commits or rolls back.
+    """
+    user_count = await db.scalar(select(func.count(User.id)))
+    if (user_count or 0) > 0:
+        return False
+    await db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _BOOTSTRAP_LOCK_KEY})
+    user_count = await db.scalar(select(func.count(User.id)))
+    return (user_count or 0) == 0
+
+
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 async def register(
     payload: RegisterRequest,
@@ -71,8 +91,7 @@ async def register(
     current_user: Annotated[User | None, Depends(get_optional_user)],
 ) -> TokenResponse:
     await _ensure_roles(db)
-    user_count = await db.scalar(select(func.count(User.id)))
-    is_first_user = (user_count or 0) == 0
+    is_first_user = await _is_first_user(db)
 
     if not is_first_user and (
         current_user is None or not any(role.name == RoleName.admin for role in current_user.roles)

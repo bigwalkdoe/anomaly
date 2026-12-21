@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 
 REGISTER = {
@@ -92,3 +94,37 @@ async def test_second_registration_requires_admin(client):
         json={"email": "other@example.com", "name": "Other", "password": "another-password"},
     )
     assert response.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_concurrent_first_registrations_create_single_admin(client, monkeypatch):
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    barrier = asyncio.Barrier(2)
+    synced: set[int] = set()
+    original_scalar = AsyncSession.scalar
+
+    async def scalar_with_bootstrap_barrier(self, statement, *args, **kwargs):
+        result = await original_scalar(self, statement, *args, **kwargs)
+        if "count(users.id)" in str(statement) and result == 0 and id(self) not in synced:
+            synced.add(id(self))
+            await barrier.wait()
+        return result
+
+    monkeypatch.setattr(AsyncSession, "scalar", scalar_with_bootstrap_barrier)
+
+    payloads = [
+        {
+            "email": f"racer{i}@example.com",
+            "name": f"Racer {i}",
+            "password": "correct-horse-battery",
+        }
+        for i in range(2)
+    ]
+
+    responses = await asyncio.gather(
+        *(client.post("/api/auth/register", json=payload) for payload in payloads)
+    )
+
+    statuses = sorted(response.status_code for response in responses)
+    assert statuses == [201, 403], [r.text for r in responses]
