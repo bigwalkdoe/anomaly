@@ -9,7 +9,7 @@ from typing import Any
 import bcrypt
 import jwt
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from anomaly_core.config import get_settings
@@ -144,13 +144,19 @@ async def rotate_refresh_token(db: AsyncSession, token: str) -> tuple[str, str]:
     record = await db.scalar(select(RefreshToken).where(RefreshToken.jti == payload.jti))
     if record is None:
         raise HTTPException(status_code=401, detail="Unknown refresh token")
-    if record.revoked:
+
+    # Claim the one-time rotation atomically. A concurrent request using the
+    # same token loses this conditional update and is handled as reuse below.
+    claimed = await db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.jti == payload.jti, RefreshToken.revoked.is_(False))
+        .values(revoked=True)
+        .returning(RefreshToken.jti)
+    )
+    if claimed.first() is None:
         await revoke_family(db, payload.family)
         await db.commit()
         raise HTTPException(status_code=401, detail="Refresh token reuse detected")
-
-    record.revoked = True
-    await db.flush()
 
     access = create_access_token(payload.sub)
     refresh = create_refresh_token(payload.sub, family_id=payload.family)

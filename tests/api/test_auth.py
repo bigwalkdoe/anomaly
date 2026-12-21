@@ -128,3 +128,23 @@ async def test_concurrent_first_registrations_create_single_admin(client, monkey
 
     statuses = sorted(response.status_code for response in responses)
     assert statuses == [201, 403], [r.text for r in responses]
+
+
+@pytest.mark.asyncio
+async def test_concurrent_refresh_allows_single_rotation(client):
+    body = await _register(client)
+    old_refresh = body["refresh_token"]
+
+    first, second = await asyncio.gather(
+        client.post("/api/auth/refresh", json={"refresh_token": old_refresh}),
+        client.post("/api/auth/refresh", json={"refresh_token": old_refresh}),
+    )
+
+    assert sorted([first.status_code, second.status_code]) == [200, 401]
+
+    winner = first if first.status_code == 200 else second
+    new_refresh = winner.json()["refresh_token"]
+
+    # Reuse detection revokes the whole family, including the freshly minted token.
+    followup = await client.post("/api/auth/refresh", json={"refresh_token": new_refresh})
+    assert followup.status_code == 401
