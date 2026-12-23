@@ -15,11 +15,11 @@ It brings engagements, scope, policy-aware execution, evidence, audit trails, an
 
 Most security tooling stops at “run a tool, get output.” Anomaly is being built around the operational controls that make security work defensible:
 
-- **Scope-aware execution**, targets are evaluated against engagement scope before runs are enqueued.
-- **Policy before execution**, shared policy/manifest/enqueue flow, with worker-side re-validation before execution.
-- **Audit by default**, sensitive actions emit audit events, including execution, evidence, report, and schedule flows.
-- **Evidence and traceability**, runs, evidence, and reports carry provenance/traceability metadata in supported flows.
-- **Multi-user control plane**, RBAC primitives, engagement membership semantics, and tenant/no-leak hardening are actively being enforced.
+• **Scope-aware execution**, targets are evaluated against engagement scope before runs are enqueued.
+• **Policy before execution**, shared policy/manifest/enqueue flow, with worker-side re-validation before execution.
+• **Audit by default**, sensitive actions emit audit events, including execution, evidence, report, and schedule flows.
+• **Evidence and traceability**, runs, evidence, and reports carry provenance/traceability metadata in supported flows.
+• **Multi-user control plane**, RBAC primitives, engagement membership semantics, and tenant/no-leak hardening are actively being enforced.
 
 ## Governed execution flow
 
@@ -52,19 +52,19 @@ The goal is simple: every assessment action should be attributable, scoped, poli
 
 Anomaly is intentionally honest about what is not done yet:
 
-- **Tenancy depth**, Organization/Workspace foundation exists, but consistent server-side enforcement across every API, WebSocket, export, and worker surface is still incomplete.
-- **Complete governed execution**, approvals/policy/manifest/enqueue controls and worker-side re-validation are shipped in supported flows; approval coverage across every execution entry point, full job lifecycle controls, and hardened isolated runner containment/limits remain.
-- **Evidence/report integrity**, SHA/provenance metadata, evidence integrity endpoints, and report traceability work in supported flows; comprehensive object-store checksum verification, retention enforcement wiring, and fully verifiable end-to-end traceability remain.
-- **Platform breadth**, asset intelligence, incident/defensive workflows, full vulnerability lifecycle, workflow engine, AI sessions/metering/policy-gated actions, compliance mappings, billing/entitlements.
-- **Production hardening**, CSP, metrics auth, WS token handling, upload limits, runner isolation defaults, tenant/no-leak checks, and request idempotency are in place; session/browser hardening, dependency/security remediation SLAs, staging/monitoring/backup-recovery automation, and authenticated runtime QA remain.
+• **Tenancy depth**, Organization/Workspace foundation exists, but consistent server-side enforcement across every API, WebSocket, export, and worker surface is still incomplete.
+• **Complete governed execution**, approvals/policy/manifest/enqueue controls and worker-side re-validation are shipped in supported flows; approval coverage across every execution entry point, full job lifecycle controls, and hardened isolated runner containment/limits remain.
+• **Evidence/report integrity**, SHA/provenance metadata, evidence integrity endpoints, and report traceability work in supported flows; comprehensive object-store checksum verification, retention enforcement wiring, and fully verifiable end-to-end traceability remain.
+• **Platform breadth**, asset intelligence, incident/defensive workflows, full vulnerability lifecycle, workflow engine, AI sessions/metering/policy-gated actions, compliance mappings, billing/entitlements.
+• **Production hardening**, CSP, metrics auth, WS token handling, upload limits, runner isolation defaults, tenant/no-leak checks, and request idempotency are in place; session/browser hardening, dependency/security remediation SLAs, staging/monitoring/backup-recovery automation, and authenticated runtime QA remain.
 
 ## Quick start
 
 ### Prerequisites
 
-- [Docker](https://docs.docker.com/get-docker/) / Docker Compose
-- [Python 3.12+](https://www.python.org/)
-- [Node.js 22+](https://nodejs.org/) (for the web UI)
+• [Docker](https://docs.docker.com/get-docker/) / Docker Compose
+• [Python 3.12+](https://www.python.org/)
+• [Node.js 22+](https://nodejs.org/) (for the web UI)
 
 ### 1. Start local infrastructure
 
@@ -114,8 +114,8 @@ cd ../web && npm ci && npm run dev -- --port 20100
 
 Local URLs:
 
-- Web UI: http://localhost:20100
-- API docs: http://localhost:20101/docs
+• Web UI: http://localhost:20100
+• API docs: http://localhost:20101/docs
 
 > Review `.env.example`, `docker-compose.yml`, and `docker-compose.prod.yml` before exposing any environment beyond local development.
 
@@ -162,12 +162,12 @@ CI runs lint, typecheck, tests, Docker/build checks, web checks, Bandit, depende
 
 ## Documentation
 
-- [User Guide](docs/USER_GUIDE.md)
-- [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
-- [API Guide](docs/API_GUIDE.md)
-- [Security Policy](SECURITY.md)
-- [Production Readiness Checklist](docs/PRODUCTION_READINESS.md)
-- [Task Tracker](TASKS.md)
+• [User Guide](docs/USER_GUIDE.md)
+• [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
+• [API Guide](docs/API_GUIDE.md)
+• [Security Policy](SECURITY.md)
+• [Production Readiness Checklist](docs/PRODUCTION_READINESS.md)
+• [Task Tracker](TASKS.md)
 
 ## Security
 
