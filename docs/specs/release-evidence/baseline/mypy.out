@@ -1,0 +1,3 @@
+apps/api/src/anomaly_api/routers/ws.py:21: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+apps/api/src/anomaly_api/routers/ws.py:48: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+Success: no issues found in 127 source files

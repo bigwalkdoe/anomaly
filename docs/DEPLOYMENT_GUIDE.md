@@ -35,21 +35,21 @@ Access the API at http://localhost:20101/docs
 ```bash
 cd anomaly
 
-# Create secrets
-echo -n "your-secure-***REMOVED***" > infra/secrets/postgres_password
-echo -n "your-secure-minio-password" > infra/secrets/minio_root_password
-echo -n "your-secure-jwt-secret" > infra/secrets/jwt_secret
-
-docker compose -f docker-compose.prod.yml up -d
+# Create an env file outside version control with strong values.
+# Required: POSTGRES_PASSWORD, REDIS_PASSWORD, MINIO_ROOT_USER,
+# MINIO_ROOT_PASSWORD, JWT_SECRET, ANOMALY_CORS_ORIGINS, NEXT_PUBLIC_API_URL.
+cp .env.example .env.prod
+# edit .env.prod, then:
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
 ```
 
-Production compose uses Docker secrets and binds to:
+Production compose uses explicit environment variables for secrets and binds to:
 - API: host port 20101
 - Postgres: internal only (no host publish)
 - Redis: internal only (no host publish)
 - MinIO: internal only (no host publish)
 
-Production compose sets `CORS_ORIGINS`, but `CORS_ORIGINS is not read by the API`; set `ANOMALY_CORS_ORIGINS` (or `CORS_ALLOW_ORIGINS`) explicitly. It also leaves `ANOMALY_RUNNER` unset, so the worker uses the fake runner; set `ANOMALY_RUNNER=docker` in the worker environment before using production compose for real assessments.
+Production compose sets `ANOMALY_CORS_ORIGINS` (required), `ANOMALY_METRICS_AUTH_REQUIRED=true`, and sets `ANOMALY_RUNNER=docker` / `ANOMALY_RUNNER_NETWORK=none` for the worker. CORS_ORIGINS is not read by the API; set `ANOMALY_CORS_ORIGINS` (or `CORS_ALLOW_ORIGINS`) explicitly. `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET`, and `NEXT_PUBLIC_API_URL` are required with no insecure defaults.
 
 ### Option 2: Kubernetes (Helm)
 
@@ -75,13 +75,14 @@ image:
   tag: "0.1.0"
 
 env:
-  DATABASE_URL: "postgresql+asyncpg://anomaly:anomaly@postgres:5432/anomaly"
+  DATABASE_URL: "postgresql+asyncpg://anomaly:CHANGE_ME_DB_PASSWORD@postgres:5432/anomaly"
   REDIS_URL: "redis://redis:6379/0"
-  JWT_SECRET: "***REMOVED***"
+  JWT_SECRET: "CHANGE_ME_JWT_SECRET"
   MINIO_ENDPOINT: "minio:9000"
-  MINIO_ACCESS_KEY: "minioadmin"
-  MINIO_SECRET_KEY: "minioadmin"
+  MINIO_ACCESS_KEY: "CHANGE_ME_MINIO_ACCESS_KEY"
+  MINIO_SECRET_KEY: "CHANGE_ME_MINIO_SECRET_KEY"
   MINIO_BUCKET: "anomaly-evidence"
+  ANOMALY_RUNNER_NETWORK: "none"
 
 ingress:
   enabled: true
@@ -141,13 +142,13 @@ arq anomaly_worker.main:WorkerSettings
 | MINIO_ROOT_USER | MinIO root user used by production compose | - (required in production) |
 | MINIO_ROOT_PASSWORD | MinIO root password used by production compose | - (required in production) |
 | MINIO_BUCKET | Evidence bucket name | anomaly-evidence |
-| ANOMALY_CORS_ORIGINS | Comma-separated trusted browser origins (fallback: `CORS_ALLOW_ORIGINS`) | `*` (must be restricted in production) |
+| ANOMALY_CORS_ORIGINS | Comma-separated trusted browser origins (fallback: `CORS_ALLOW_ORIGINS`) | unset (fail-closed; set in production) |
 | ANOMALY_METRICS_AUTH_REQUIRED | Require admin authentication for `/api/metrics` | `false` (set `true` in production) |
 | MAX_UPLOAD_SIZE_BYTES | Maximum evidence upload size in bytes | 52428800 (50 MB) |
 | RUNNER_IMAGE | Container runner image | anomaly-runner:dev |
-| ANOMALY_RUNNER | Runner backend (`fake` or `docker`) | fake |
-| ANOMALY_RUNNER_NETWORK | Runner container network | none |
-| RUNNER_NETWORK | Compose/Helm runner network name | anomaly-net |
+| ANOMALY_RUNNER | Runner backend (`fake` or `docker`) | `docker` in worker main; executor fallback `fake` when unset |
+| ANOMALY_RUNNER_NETWORK | Runner container network; non-`none` requires an allowlist | none |
+| ANOMALY_RUNNER_EGRESS_ALLOWLIST | Comma-separated `host:port` egress allowlist; required when runner network is not `none` | unset |
 | RUNNER_MODE | Inline execution switch — dev/test only, never set in production | unset |
 | ANOMALY_INLINE_RUNS | Inline execution switch (`1` enables) — dev/test only, never set in production | unset |
 | NEXT_PUBLIC_API_URL | Browser-facing API origin for the web UI | http://localhost:20101 |

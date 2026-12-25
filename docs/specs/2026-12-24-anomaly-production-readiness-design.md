@@ -33,7 +33,7 @@ This design defines the work to satisfy every release gate and close every known
 
 - Python 3.12+ uv workspace (7 packages + 3 apps), FastAPI API, ARQ worker, DockerRunner, Next.js web UI, Typer CLI.
 - Tests must run against real services (Postgres/Redis/MinIO) via docker-compose where DB-backed.
-- Alembic single head `b2c3d4e5f6a7` must be preserved; migrations are additive.
+- Alembic single head `d4e5f6a7b8c9` must be preserved; migrations are additive.
 - All defaults are insecure (`JWT_SECRET`, `POSTGRES_PASSWORD`, etc.) — must be replaced via env/secret manager, never hardcoded.
 - Keep `ruff check .` and `mypy packages apps` clean on every commit.
 - No user-facing changes to the public API contract beyond what production-readiness requires (e.g., new `Idempotency-Key` behavior is already shipped).
@@ -62,7 +62,7 @@ Re-run the three quality gates on `main` and record outputs as the release basel
 Evidence: command outputs saved to `docs/specs/release-evidence/baseline/` (committed by path).
 
 ### Phase 1 — Migration & data gate
-- Verify `alembic heads` == `b2c3d4e5f6a7 (head)`; `alembic upgrade head` + `alembic check` on a clean Postgres 16 DB (docker).
+- Verify `alembic heads` == `d4e5f6a7b8c9 (head)`; `alembic upgrade head` + `alembic check` on a clean Postgres 16 DB (docker).
 - Verify no seed/demo data in production DB path (query snapshot).
 - Document downgrade strategy for the unnamed-FK historical migration (remaining item in `TASKS.md`).
 

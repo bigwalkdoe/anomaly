@@ -4,6 +4,7 @@ from typing import Any
 from uuid import UUID
 
 from anomaly_core.db import SessionLocal
+from anomaly_core.retention import purge_expired_records
 from anomaly_core.scheduler import dispatch_due_schedules
 
 from .executor import execute_run
@@ -17,3 +18,8 @@ async def execute_run_task(ctx: Any, run_id: str) -> Any:
 async def dispatch_schedules_task(ctx: Any) -> Any:
     async with SessionLocal() as db:
         return await dispatch_due_schedules(db)
+
+
+async def purge_retention_task(ctx: Any) -> dict[str, int]:
+    async with SessionLocal() as db:
+        return await purge_expired_records(db)

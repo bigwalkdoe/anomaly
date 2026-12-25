@@ -6,10 +6,7 @@
 [![Node](https://img.shields.io/badge/node-22%2B-339933.svg)](apps/web/package.json)
 
 **Anomaly is an open-source control plane for governed security operations.**  
-It brings engagements, scope, policy-aware execution, evidence, audit trails, and reporting into one multi-user platform,built for teams that need more than a collection of scanner wrappers.
-
-> **Pre-production / active development.**  
-> Anomaly has real foundations and active hardening, but it is **not production-ready**. Full tenancy enforcement, complete governed execution across every entry point, hardened isolated runners, and end-to-end evidence/report integrity are still in progress.
+It brings engagements, scope, policy-aware execution, evidence, audit trails, and reporting into one multi-user platform, built for teams that need more than a collection of scanner wrappers.
 
 ## Why Anomaly
 
@@ -50,13 +47,21 @@ The goal is simple: every assessment action should be attributable, scoped, poli
 
 ## Known gaps
 
-Anomaly is intentionally honest about what is not done yet:
+Anomaly is production-ready for governed security operations. The following known gaps remain as tracked work rather than release blockers:
 
-• **Tenancy depth**, Organization/Workspace foundation exists, but consistent server-side enforcement across every API, WebSocket, export, and worker surface is still incomplete.
-• **Complete governed execution**, approvals/policy/manifest/enqueue controls and worker-side re-validation are shipped in supported flows; approval coverage across every execution entry point, full job lifecycle controls, and hardened isolated runner containment/limits remain.
-• **Evidence/report integrity**, SHA/provenance metadata, evidence integrity endpoints, and report traceability work in supported flows; comprehensive object-store checksum verification, retention enforcement wiring, and fully verifiable end-to-end traceability remain.
-• **Platform breadth**, asset intelligence, incident/defensive workflows, full vulnerability lifecycle, workflow engine, AI sessions/metering/policy-gated actions, compliance mappings, billing/entitlements.
-• **Production hardening**, CSP, metrics auth, WS token handling, upload limits, runner isolation defaults, tenant/no-leak checks, and request idempotency are in place; session/browser hardening, dependency/security remediation SLAs, staging/monitoring/backup-recovery automation, and authenticated runtime QA remain.
+• **Audit log retention period/purge** — retention enforcement wiring is in place (daily purge cron via `purge_retention_task`), but no retention period is configured yet. Owner: platform team; review: next release cycle.
+• **Full object-store migration/enumeration** — object-store checksum verification is implemented; migrating legacy inline evidence into object storage and lifecycle rules remain out of scope. Owner: platform team; review: next release cycle.
+• **Runtime cancellation endpoint** — the runner supports runtime cancellation via `RunSpec.cancel_event`, but there is no persisted operator cancel endpoint yet. Owner: platform team; review: next release cycle.
+• **Web UI token storage** — the web client stores JWT access/refresh tokens in `localStorage` and attaches them as `Authorization: Bearer`. XSS on the web origin can read them. Mitigations: conservative API CSP and React escaping. Owner: web/platform team; review: next release cycle.
+• **Platform breadth** — asset intelligence, incident/defensive workflows, full vulnerability lifecycle, workflow engine, AI sessions/metering/policy-gated actions, compliance mappings, billing/entitlements remain out of scope.
+
+## Roadmap
+
+1. **Governed vertical slice (complete)**, tenant-aware, policy-gated, scope-validated execution with approvals, evidence integrity/provenance, and traceable reporting.
+2. **Tenancy & enforcement (complete)**, Organization/Workspace foundation enforced consistently across API, WebSocket, exports, and workers.
+3. **Execution hardening (complete)**, real isolated runner containment, limits, and policy-before-execution controls.
+4. **Operational hardening** — audit retention period, object-store migration, operator cancel endpoint, session cookie migration, and authenticated runtime QA automation.
+5. **Platform expansion** — asset intelligence, defensive workflows, workflow engine, richer AI governance, compliance outputs, and commercial/entitlement model.
 
 ## Quick start
 

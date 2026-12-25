@@ -89,6 +89,8 @@ async def v1_list_engagements(
             q = q.where(
                 (Engagement.organization_id.in_(org_ids)) | (Engagement.organization_id.is_(None))
             )
+        else:
+            q = q.where(Engagement.organization_id.is_(None))
         engagements = (await db.scalars(q.offset(offset).limit(limit))).all()
     return _envelope(
         request, [EngagementResponse.model_validate(e).model_dump(mode="json") for e in engagements]

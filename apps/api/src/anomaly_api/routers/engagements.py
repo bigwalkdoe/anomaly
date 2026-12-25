@@ -71,6 +71,8 @@ async def list_engagements(user: CurrentUser, db: DbSession, limit: int = 100, o
             q = q.where(
                 (Engagement.organization_id.in_(org_ids)) | (Engagement.organization_id.is_(None))
             )
+        else:
+            q = q.where(Engagement.organization_id.is_(None))
         engagements = (await db.scalars(q.offset(offset).limit(limit))).all()
     return [EngagementResponse.model_validate(e) for e in engagements]
 

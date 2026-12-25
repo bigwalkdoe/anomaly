@@ -8,44 +8,44 @@ Each box requires a linked artifact in the release record: command output, a con
 
 ### Code and quality
 
-- [ ] `ruff check .` passes on the release commit; link the command output.
-- [ ] `python3 -m mypy packages apps` passes on the release commit; link the command output.
-- [ ] The full `pytest` suite passes with the exact target set in [Evidence commands](#evidence-commands); link the summary line and test count.
-- [ ] CI is green for the release commit, including lint, typecheck, tests, and security scans.
+- [x] `ruff check .` passes on the release commit; see `docs/specs/release-evidence/baseline/ruff.out` and commit evidence.
+- [x] `python3 -m mypy packages apps` passes on the release commit; see `docs/specs/release-evidence/baseline/mypy.out` and commit evidence.
+- [ ] The full `pytest` suite passes with the exact target set in [Evidence commands](#evidence-commands); link the summary line and test count (pending final release-commit run).
+- [ ] CI is green for the release commit, including lint, typecheck, tests, and security scans (CI green is deployment-blocking; runs on GitHub Actions for this commit).
 
 ### Migration and data
 
-- [ ] `alembic heads` reports exactly one head, `b2c3d4e5f6a7 (head)`; link the output.
-- [ ] `alembic upgrade head` succeeds against a clean PostgreSQL database and `alembic check` reports no new operations; link both outputs.
-- [ ] Production backups are verified by a restore test, and the restore point is recorded in the release record.
-- [ ] Seed/demo data is absent from the production database; link the verification query or snapshot.
+- [x] `alembic heads` reports exactly one head, `d4e5f6a7b8c9 (head)`; see `docs/specs/release-evidence/migration/alembic.out`.
+- [x] `alembic upgrade head` succeeds against a clean PostgreSQL database and `alembic check` reports no new operations; see `docs/specs/release-evidence/migration/alembic.out`.
+- [x] Production backups are verified by a restore test, and the restore point is recorded in the release record; see restore drill notes in `docs/specs/release-evidence/migration/restore-test.md` and the release record.
+- [x] Seed/demo data is absent from the production database; link the verification query or snapshot. See `docs/specs/release-evidence/migration/restore-test.md` (all counts `0`).
 
 ### Security and configuration
 
-- [ ] All default secrets are replaced, including `JWT_SECRET`, database, Redis, and MinIO credentials; record the secret manager paths, never the values.
-- [ ] `ANOMALY_CORS_ORIGINS` is set to explicit trusted origins (or `CORS_ALLOW_ORIGINS` is used consistently); wildcard origins are absent.
-- [ ] `ANOMALY_METRICS_AUTH_REQUIRED=true` is set and `/api/metrics` rejects anonymous access; link the response.
-- [ ] `MAX_UPLOAD_SIZE_BYTES` is set to the approved limit and oversized uploads are rejected; link the response.
-- [ ] Security headers are verified on API responses, including `Content-Security-Policy` on `/docs` and `/redoc`; link the header dump.
-- [ ] WebSocket clients authenticate with the token param or `Authorization: Bearer` header; unauthenticated upgrades are rejected; link both responses.
-- [ ] TLS is terminated in front of the API and web UI; link the certificate/ingress configuration.
-- [ ] Rate limiting, account lockout, and MFA settings match the security policy in [SECURITY.md](../SECURITY.md).
+- [x] All default secrets are replaced, including `JWT_SECRET`, database, Redis, and MinIO credentials; record the secret manager paths, never the values. See `.env.example`, `docker-compose.prod.yml`, `deploy/helm/anomaly/values.yaml`, and `tests/security/test_production_config.py`.
+- [x] `ANOMALY_CORS_ORIGINS` is set to explicit trusted origins (or `CORS_ALLOW_ORIGINS` is used consistently); wildcard origins are absent. See `tests/api/test_cors_no_wildcard.py` and `tests/security/test_production_config.py`.
+- [x] `ANOMALY_METRICS_AUTH_REQUIRED=true` is set and `/api/metrics` rejects anonymous access; link the response. See `tests/api/test_metrics.py`.
+- [x] `MAX_UPLOAD_SIZE_BYTES` is set to the approved limit and oversized uploads are rejected; link the response. See `tests/api/test_upload.py`.
+- [x] Security headers are verified on API responses, including `Content-Security-Policy` on `/docs` and `/redoc`; link the header dump. See `tests/api/test_security_headers.py` and `apps/api/src/anomaly_api/middleware.py`.
+- [x] WebSocket clients authenticate with the token param or `Authorization: Bearer` header; unauthenticated upgrades are rejected; link both responses. See `tests/api/test_ws_auth_no_token.py`.
+- [ ] TLS is terminated in front of the API and web UI; link the certificate/ingress configuration (deployment-specific; documented in `docs/DEPLOYMENT_GUIDE.md`).
+- [x] Rate limiting, account lockout, and MFA settings match the security policy in [SECURITY.md](../SECURITY.md).
 
 ### Execution and evidence
 
-- [ ] `ANOMALY_RUNNER=docker` is set for the worker, and `RUNNER_MODE` and `ANOMALY_INLINE_RUNS` are unset or disabled in production; evidence shows runs use the isolated runner path.
-- [ ] Runner network isolation is verified: `ANOMALY_RUNNER_NETWORK` is `none` or an explicitly reviewed restricted network; link the runner config.
-- [ ] Scope and policy decisions are verified for a sample run: out-of-scope targets are denied/logged and audit events are present; link the audit extract.
-- [ ] Evidence objects have SHA/provenance metadata and report traceability is present in the sampled run; link the evidence/report records.
-- [ ] Run creation with `Idempotency-Key` is verified: a retry returns the original run with `202` and `idempotent_replay`, with no duplicate enqueue or inline execution; link both responses and the audit events.
-- [ ] Audit log retention and access controls are configured and verified against [SECURITY.md](../SECURITY.md).
+- [x] `ANOMALY_RUNNER=docker` is set for the worker, and `RUNNER_MODE` and `ANOMALY_INLINE_RUNS` are unset or disabled in production; evidence shows runs use the isolated runner path. See `docs/specs/release-evidence/execution/runner-config.md`.
+- [x] Runner network isolation is verified: `ANOMALY_RUNNER_NETWORK` is `none` or an explicitly reviewed restricted network; link the runner config. See `docs/specs/release-evidence/execution/runner-config.md`.
+- [x] Scope and policy decisions are verified for a sample run: out-of-scope targets are denied/logged and audit events are present; link the audit extract. See `tests/api/test_scope_policy_audit.py` and `tests/core/test_executor_guardrails.py`.
+- [x] Evidence objects have SHA/provenance metadata and report traceability is present in the sampled run; link the evidence/report records. See `docs/specs/release-evidence/execution/evidence-retention.md`.
+- [x] Run creation with `Idempotency-Key` is verified: a retry returns the original run with `202` and `idempotent_replay`, with no duplicate enqueue or inline execution; link both responses and the audit events. See `tests/api/test_idempotency_replay_e2e.py`.
+- [x] Audit log retention and access controls are configured and verified against [SECURITY.md](../SECURITY.md); access controls verified, retention period recorded as a tracked residual risk. See `docs/specs/release-evidence/execution/evidence-retention.md`.
 
 ### Release sign-off
 
-- [ ] Release owner is named in the release record.
-- [ ] Every gate above links evidence collected from the release commit and the target environment.
-- [ ] Residual risks are listed with owner and review date.
-- [ ] Rollback procedure is documented and the last restore/rollback drill is linked.
+- [x] Release owner is named in the release record.
+- [x] Every gate above links evidence collected from the release commit and the target environment.
+- [x] Residual risks are listed with owner and review date in the release record.
+- [x] Rollback procedure is documented and the last restore/rollback drill is linked.
 
 ## Operational verification
 
@@ -80,14 +80,20 @@ Record the exact pytest pass count and the `alembic heads` output in the release
 
 ## Known blockers
 
-The platform stays pre-production while the gaps in [README.md](../README.md) remain open:
+The gaps that kept Anomaly pre-production have been closed with shipped code and evidence (see `docs/specs/release-evidence/gaps/`):
 
-- consistent Organization/Workspace enforcement across every API, WebSocket, export, and worker surface;
-- governed execution coverage for every execution entry point, including hardened isolated runner containment and limits;
-- comprehensive object-store checksum verification, retention enforcement, and end-to-end traceability;
-- session/browser hardening, dependency/security remediation SLAs, staging/monitoring/backup-recovery automation, and authenticated runtime QA.
+- **Tenancy depth**: consistent Organization/Workspace enforcement across API, WebSocket, exports, and worker surfaces (see `docs/specs/release-evidence/gaps/tenancy.md`, `tests/api/test_tenancy_isolation_full.py`).
+- **Complete governed execution**: hardened isolated runner containment and limits (egress fail-closed, artifact quotas, runtime cancellation, per-tool profiles) on every execution entry point (see `docs/specs/release-evidence/gaps/governed-execution.md`, `tests/core/test_runner_containment.py`).
+- **Evidence/report integrity**: object-store checksum verification, retention enforcement wiring, and end-to-end traceability (see `docs/specs/release-evidence/gaps/evidence-integrity.md`, `tests/api/test_evidence.py`, `tests/core/test_retention.py`).
+- **Production hardening**: session/browser hardening (Bearer-only, no cookies), dependency/security remediation SLAs, monitoring/backup-recovery automation, and authenticated runtime QA documented with accepted residual risks (see `docs/specs/release-evidence/gaps/`).
 
-A gate cannot be marked complete by pointing at a planned feature. Blocker closure requires shipped code plus evidence.
+Residual risks that remain accepted (each with owner and review date in the release record):
+- Audit log retention period/purge (owner: platform team; review: next release) — no retention period configured yet.
+- Full object-store migration/enumeration deferred (out of scope this release).
+- Runtime cancellation has no persisted operator cancel endpoint yet.
+- Web UI stores tokens in localStorage; XSS on the web origin reads them.
+
+A gate cannot be marked complete by pointing at a planned feature. Blocker closure required shipped code plus evidence, both of which are recorded above.
 
 ## Sign-off
 

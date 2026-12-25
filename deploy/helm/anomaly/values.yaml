@@ -75,17 +75,17 @@ tolerations: []
 affinity: {}
 
 env:
-  DATABASE_URL: "postgresql+asyncpg://anomaly:anomaly@postgres:5432/anomaly"
+  DATABASE_URL: "postgresql+asyncpg://anomaly:CHANGE_ME_DB_PASSWORD@postgres:5432/anomaly"
   REDIS_URL: "redis://redis:6379/0"
-  JWT_SECRET: "***REMOVED***"
+  JWT_SECRET: "CHANGE_ME_JWT_SECRET"
   MINIO_ENDPOINT: "minio:9000"
-  MINIO_ACCESS_KEY: "minioadmin"
-  MINIO_SECRET_KEY: "minioadmin"
+  MINIO_ACCESS_KEY: "CHANGE_ME_MINIO_ACCESS_KEY"
+  MINIO_SECRET_KEY: "CHANGE_ME_MINIO_SECRET_KEY"
   MINIO_BUCKET: "anomaly-evidence"
   RUNNER_IMAGE: "anomaly-runner:prod"
-  RUNNER_NETWORK: "anomaly-net"
+  ANOMALY_RUNNER_NETWORK: "none"
 
 existingSecrets: []
 secretKeys:
   JWT_SECRET: jwt-secret
-  DATABASE_PASSWORD: ***REMOVED***
+  DATABASE_PASSWORD: CHANGE_ME_DB_PASSWORD
