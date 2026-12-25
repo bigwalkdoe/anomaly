@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import uuid
 from typing import Annotated, Any
 
@@ -18,6 +19,8 @@ from anomaly_core.rbac import ensure_default_rbac
 from anomaly_core.tenancy import get_user_memberships
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select, text
+
+logger = logging.getLogger(__name__)
 
 from anomaly_api.deps import CurrentUser, DbSession, get_optional_user
 from anomaly_api.schemas.auth import (
@@ -256,8 +259,12 @@ async def logout(
             token_payload = decode_token(incoming)
             if token_payload.type == "refresh":
                 await revoke_refresh_token(db, token_payload)
+        except HTTPException:
+            # Best-effort logout: token is already invalid/expired.
+            logger.debug("logout ignored invalid refresh token")
         except Exception:
-            pass
+            # Best-effort logout: do not block cookie clearing on revoke failures.
+            logger.warning("logout token revocation failed", exc_info=True)
     await db.commit()
     _clear_auth_cookies(response)
 

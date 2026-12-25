@@ -1,35 +1,4 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-const TOKEN_KEY = "anomaly_token";
-const REFRESH_KEY = "anomaly_refresh_token";
-
-interface TokenResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type?: string;
-}
-
-function getAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-function getRefreshToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(REFRESH_KEY);
-}
-
-async function refreshAccessToken(): Promise<string | null> {
-  try {
-    await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-      cache: "no-store",
-    });
-    return "ok";
-  } catch {
-    return null;
-  }
-}
 
 async function fetchApi(path: string, options: RequestInit = {}): Promise<Response> {
   const headers = new Headers(options.headers);
