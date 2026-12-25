@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-25  
 **Branch:** `anomaly-remaining-scope` (off `main`)  
-**Status:** Approved for incremental execution
+**Status:** Track A complete (A1–A5 done 2026-12-25). Track B not started.
 
 ## Overview
 
@@ -17,7 +17,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ## Track A — Operational Hardening
 
-### A1. Audit log retention period
+### A1. Audit log retention period ✅
+
+*Implemented:* `audit_log_retention_days` in settings + purge in `purge_expired_records`; 4 tests pass. Commit `36c828e`.
 
 **Goal:** Add configurable retention + purge to audit logs (currently only evidence/reports have retention).
 
@@ -39,7 +41,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ---
 
-### A2. Object-store migration
+### A2. Object-store migration ✅
+
+*Implemented:* `evidence_migration.migrate_inline_evidence` (idempotent, dry-run), worker cron 04:00, API `POST /api/evidence/migrate`. Commit `61154b7`.
 
 **Goal:** Move legacy inline evidence into MinIO; add lifecycle rules for object cleanup.
 
@@ -60,7 +64,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ---
 
-### A3. Operator cancel endpoint
+### A3. Operator cancel endpoint ✅
+
+*Implemented:* `cancel_requested` column + migration, `POST /api/runs/{id}/cancel` (v2) and `POST /api/runs/{id}/cancel` (v1 envelope), executor polls DB and exits 130. Commit `6d13c40`.
 
 **Goal:** Persisted cancel trigger so operators can cancel a running job via API; wire into `Run` model + executor.
 
@@ -85,7 +91,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ---
 
-### A4. Session cookie migration
+### A4. Session cookie migration ✅
+
+*Implemented:* httpOnly/Secure-lax cookies on login/register/refresh/logout, Bearer fallback, web client uses `credentials: include` and drops `localStorage`. Commit `677b69d`.
 
 **Goal:** Move JWT from `localStorage` to httpOnly cookies + CSRF protection in the web client.
 
@@ -108,7 +116,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ---
 
-### A5. Authenticated runtime QA automation
+### A5. Authenticated runtime QA automation ✅
+
+*Implemented:* Playwright suite `apps/web/e2e/auth.spec.ts` (5 tests, all passing against live API+web). Commit `2a1e3ec`.
 
 **Goal:** Playwright E2E tests for authenticated routes (theme toggle, accessibility, responsive, error/empty states).
 
