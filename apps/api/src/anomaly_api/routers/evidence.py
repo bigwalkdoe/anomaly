@@ -7,7 +7,8 @@ from typing import Any
 from uuid import UUID
 
 from anomaly_core.audit import AuditService
-from anomaly_core.models import Engagement, Evidence, Finding, Run
+from anomaly_core.evidence_migration import migrate_inline_evidence
+from anomaly_core.models import Engagement, Evidence, Finding, Run, RoleName
 from anomaly_core.rbac import accessible_engagement_ids, engagement_accessible
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import or_, select
@@ -77,6 +78,27 @@ def _verify_object_store(
     else:
         verification = "computed"
     return computed, verification, "object_store"
+
+
+@router.post("/migrate")
+async def migrate_evidence(user: CurrentUser, db: DbSession, dry_run: bool = False):
+    from anomaly_core.rbac import has_role
+
+    if not has_role(user, RoleName.admin):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    result = await migrate_inline_evidence(db, dry_run=dry_run)
+    await AuditService.log(
+        actor_id=user.id,
+        action="evidence.migrate",
+        resource_type="evidence",
+        resource_id=None,
+        engagement_id=None,
+        organization_id=None,
+        metadata={"dry_run": dry_run, **result},
+        db=db,
+    )
+    await db.commit()
+    return result
 
 
 @router.get("")
