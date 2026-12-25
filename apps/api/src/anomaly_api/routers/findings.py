@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -7,6 +8,7 @@ from anomaly_core.audit import AuditService
 from anomaly_core.findings import finding_fingerprint
 from anomaly_core.models import Engagement, Finding, FindingSeverity, FindingStatus, RoleName
 from anomaly_core.rbac import engagement_accessible
+from anomaly_core.vulnerability import can_transition, sla_due_at
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -42,6 +44,11 @@ class FindingResponse(BaseModel):
     severity: str
     status: str
     description: str
+    sla_due_at: datetime | None = None
+    remediated_at: datetime | None = None
+    verified_at: datetime | None = None
+    risk_accepted_by: UUID | None = None
+    remediation_run_id: UUID | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -86,6 +93,7 @@ async def create_finding(
         description=payload.description,
         reporter_id=user.id,
         fingerprint=finding_fingerprint(engagement.id, payload.title, payload.description),
+        sla_due_at=sla_due_at(datetime.now(UTC), FindingSeverity(payload.severity)),
     )
     db.add(finding)
     await AuditService.log(
@@ -144,7 +152,19 @@ async def update_finding(
     finding, engagement = await _require_finding_mutation_access(db, user, finding_id)
     update_data = payload.model_dump(exclude_unset=True)
     if "status" in update_data:
-        finding.status = FindingStatus(update_data["status"])
+        target = FindingStatus(update_data["status"])
+        if not can_transition(finding.status, target):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Cannot transition from {finding.status.value} to {target.value}",
+            )
+        finding.status = target
+        if target == FindingStatus.fixed:
+            finding.remediated_at = datetime.now(UTC)
+        elif target == FindingStatus.verified:
+            finding.verified_at = datetime.now(UTC)
+        elif target == FindingStatus.risk_accepted:
+            finding.risk_accepted_by = user.id
     if "title" in update_data:
         finding.title = update_data["title"]
     if "severity" in update_data:
@@ -173,7 +193,19 @@ async def transition_finding_status(
     finding_id: UUID, payload: FindingStatusTransition, user: CurrentUser, db: DbSession
 ):
     finding, engagement = await _require_finding_mutation_access(db, user, finding_id)
-    finding.status = FindingStatus(payload.status)
+    target = FindingStatus(payload.status)
+    if not can_transition(finding.status, target):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot transition from {finding.status.value} to {target.value}",
+        )
+    finding.status = target
+    if target == FindingStatus.fixed:
+        finding.remediated_at = datetime.now(UTC)
+    elif target == FindingStatus.verified:
+        finding.verified_at = datetime.now(UTC)
+    elif target == FindingStatus.risk_accepted:
+        finding.risk_accepted_by = user.id
     await AuditService.log(
         actor_id=user.id,
         action="finding.status_transition",
@@ -187,6 +219,74 @@ async def transition_finding_status(
     await db.commit()
     await db.refresh(finding)
     return FindingResponse.model_validate(finding)
+
+
+@router.post("/api/findings/{finding_id}/verify", response_model=FindingResponse)
+async def verify_finding(finding_id: UUID, user: CurrentUser, db: DbSession):
+    """Confirm remediation by re-scan/verification, moving a finding to verified."""
+    finding, engagement = await _require_finding_mutation_access(db, user, finding_id)
+    if finding.status != FindingStatus.fixed:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot verify a finding in status {finding.status.value}",
+        )
+    finding.status = FindingStatus.verified
+    finding.verified_at = datetime.now(UTC)
+    await AuditService.log(
+        actor_id=user.id,
+        action="finding.verify",
+        resource_type="finding",
+        resource_id=finding.id,
+        engagement_id=engagement.id,
+        organization_id=getattr(engagement, "organization_id", None),
+        metadata={"status": finding.status.value},
+        db=db,
+    )
+    await db.commit()
+    await db.refresh(finding)
+    return FindingResponse.model_validate(finding)
+
+
+@router.get("/api/engagements/{engagement_id}/findings/metrics")
+async def findings_metrics(
+    engagement: Annotated[
+        Engagement, Depends(require_engagement_access("engagement_id"))
+    ],
+    db: DbSession,
+):
+    """Vulnerability lifecycle metrics: MTTR, remediation rate, SLA compliance."""
+    base = select(Finding).where(Finding.engagement_id == engagement.id)
+    rows = (await db.scalars(base)).all()
+    total = len(rows)
+    fixed = [f for f in rows if f.status in (FindingStatus.fixed, FindingStatus.verified)]
+    open_rows = [
+        f
+        for f in rows
+        if f.status
+        in (
+            FindingStatus.new,
+            FindingStatus.triaged,
+            FindingStatus.confirmed,
+        )
+    ]
+    remediated_with_times = [(f, f.remediated_at) for f in fixed if f.remediated_at is not None]
+    durations = [(t - f.created_at).total_seconds() / 86400 for f, t in remediated_with_times]
+    mttr = round(sum(durations) / len(durations), 2) if durations else None
+    within_sla = sum(
+        1
+        for f, t in remediated_with_times
+        if f.sla_due_at is not None and t <= f.sla_due_at
+    )
+    return {
+        "engagement_id": str(engagement.id),
+        "total": total,
+        "open": len(open_rows),
+        "remediated": len(fixed),
+        "remediation_rate": round(len(fixed) / total, 4) if total else 0.0,
+        "mttr_days": mttr,
+        "sla_compliant": within_sla,
+        "sla_compliance_rate": round(within_sla / len(fixed), 4) if fixed else 0.0,
+    }
 
 
 @router.delete("/api/findings/{finding_id}", status_code=status.HTTP_204_NO_CONTENT)
