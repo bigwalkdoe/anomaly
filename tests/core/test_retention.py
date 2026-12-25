@@ -146,3 +146,23 @@ async def test_purge_expired_records_deletes_old_rows(db_session, monkeypatch):
     assert await db_session.scalar(select(Evidence.id).where(Evidence.id == ev_new.id)) is not None
     assert await db_session.scalar(select(Report.id).where(Report.id == rep_old.id)) is None
     assert await db_session.scalar(select(Report.id).where(Report.id == rep_new.id)) is not None
+
+
+@pytest.mark.asyncio
+async def test_worker_retention_task_is_wired_to_purge(db_session, monkeypatch):
+    from anomaly_worker import tasks
+
+    _settings(monkeypatch, evidence_retention_days=30, report_retention_days=30)
+
+    class _SessionContext:
+        async def __aenter__(self):
+            return db_session
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(tasks, "SessionLocal", lambda: _SessionContext())
+
+    result = await tasks.purge_retention_task({})
+
+    assert result == {"evidence": 0, "reports": 0}

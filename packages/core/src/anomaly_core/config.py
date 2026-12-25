@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     minio_secret_key: str
     minio_bucket: str = "anomaly-evidence"
     runner_image: str = "anomaly-runner:dev"
-    runner_network: str = "anomaly-net"
+    runner_network: str = "none"
     ai_provider: str = "ollama"
     ai_ollama_base_url: str = "http://localhost:11434"
     ai_ollama_model: str = "llama3.1"

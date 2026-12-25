@@ -56,9 +56,9 @@ def test_current_baseline_docs_are_not_stale():
     security = _doc("SECURITY.md")
     deployment = _doc("docs/DEPLOYMENT_GUIDE.md")
 
-    assert "_Last updated: 2026-11-28" in tasks
-    assert "Current Alembic head: `b2c3d4e5f6a7`" in tasks
-    assert "Organization/Workspace foundation exists" in readme
+    assert "_Last updated: 2026-12-25" in tasks
+    assert "Current Alembic head: `d4e5f6a7b8c9`" in tasks
+    assert "Organization/Workspace foundation" in readme
 
     for token in (
         "ANOMALY_METRICS_AUTH_REQUIRED",

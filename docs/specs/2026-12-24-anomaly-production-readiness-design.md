@@ -33,7 +33,7 @@ This design defines the work to satisfy every release gate and close every known
 
 - Python 3.12+ uv workspace (7 packages + 3 apps), FastAPI API, ARQ worker, DockerRunner, Next.js web UI, Typer CLI.
 - Tests must run against real services (Postgres/Redis/MinIO) via docker-compose where DB-backed.
-- Alembic single head `b2c3d4e5f6a7` must be preserved; migrations are additive.
+- Alembic single head `d4e5f6a7b8c9` must be preserved; migrations are additive.
 - All defaults are insecure (`JWT_SECRET`, `POSTGRES_PASSWORD`, etc.) — must be replaced via env/secret manager, never hardcoded.
 - Keep `ruff check .` and `mypy packages apps` clean on every commit.
 - No user-facing changes to the public API contract beyond what production-readiness requires (e.g., new `Idempotency-Key` behavior is already shipped).

@@ -22,15 +22,23 @@ ANOMALY_INLINE_RUNS: "false"
 
 ## Network isolation
 
-`DockerRunner._build_args` defaults `network` to `"none"` when neither `spec.network` nor `runner.network` is set:
+`DockerRunner._effective_network` resolves `spec.network` over `runner.network` and defaults to `"none"` when neither is set:
 ```
 network = spec.network if spec.network is not None else self.network
-if network is None:
-    network = "none"
+return network if network is not None else "none"
 ```
 The executor also defaults `ANOMALY_RUNNER_NETWORK` to `"none"` and audits any non-`none` override as `runner.network_override`.
 
-Verified by `tests/core/test_runner_docker_path.py::test_runner_defaults_network_none`.
+Verified by `tests/core/test_runner_docker_path.py::test_runner_defaults_network_none` and `tests/core/test_runner_containment.py`.
+
+## Containment hardening (Task 4)
+
+- **Egress fail-closed:** `DockerRunner.run` refuses any non-`none` network without an allowlist (`exit_code=125`, stderr `Egress allowlist required for non-isolated network`) before a container starts. The allowlist is recorded on the container label `anomaly.egress_allowlist`; the executor reads `ANOMALY_RUNNER_EGRESS_ALLOWLIST` (comma-separated `host:port`).
+- **Per-tool resource profiles:** `TOOL_RESOURCE_PROFILES` in `anomaly_core.runner` defines `mem_limit`, `pids_limit`, `cpu_quota`, and `cpu_period` for `nmap`, `masscan`, `nuclei`, `sqlmap`, `ffuf`, `httpx`, and `recon`. The executor imports this table and merges the tool profile into `RunSpec.resource_limits`.
+- **Artifact quota:** `MAX_ARTIFACTS_PER_RUN = 100`, `cap_artifacts` enforces the cap, the container label `anomaly.max_artifacts` records it, and the executor truncates excess artifacts and emits `artifact.quota_exceeded`.
+- **Runtime cancellation:** `RunSpec.cancel_event` (event-like `is_set()`) is polled by `_wait_for_container`; cancellation kills/removes the container and returns `exit_code=130` with `Execution cancelled` in stderr.
+
+Verified by `tests/core/test_runner_containment.py` (fail-closed, labels, artifact cap, cancellation, profiles, executor wiring).
 
 ## Docker-unavailable failure path
 

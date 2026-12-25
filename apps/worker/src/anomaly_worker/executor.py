@@ -22,7 +22,14 @@ from anomaly_core.models import (
     Target,
 )
 from anomaly_core.policy import evaluate_assessment_request
-from anomaly_core.runner import DockerRunner, FakeRunner, RunResult, RunSpec
+from anomaly_core.runner import (
+    MAX_ARTIFACTS_PER_RUN,
+    TOOL_RESOURCE_PROFILES,
+    DockerRunner,
+    FakeRunner,
+    RunResult,
+    RunSpec,
+)
 from anomaly_core.scope import check_scope
 from anomaly_tools import ToolSpec as AnomalyToolSpec
 from anomaly_tools import get_default_registry
@@ -33,16 +40,8 @@ from sqlalchemy.orm import selectinload
 
 MAX_TARGETS_PER_RUN = 256
 MAX_EVIDENCE_TEXT_BYTES = 256 * 1024
-MAX_ARTIFACTS_PER_RUN = 100
 DEFAULT_RUN_TIMEOUT_S = 300
 DEFAULT_RESOURCE_LIMITS = {"mem_limit": "512m", "pids_limit": 256}
-TOOL_RESOURCE_PROFILES: dict[str, dict[str, Any]] = {
-    "nmap": {"mem_limit": "512m", "pids_limit": 256, "cpu_quota": 100000},
-    "masscan": {"mem_limit": "512m", "pids_limit": 256, "cpu_quota": 100000},
-    "nuclei": {"mem_limit": "768m", "pids_limit": 512, "cpu_quota": 100000},
-    "sqlmap": {"mem_limit": "512m", "pids_limit": 256, "cpu_quota": 100000},
-    "ffuf": {"mem_limit": "512m", "pids_limit": 512, "cpu_quota": 100000},
-}
 
 
 def _targets_from_run(run: Run) -> list[str]:
@@ -252,6 +251,11 @@ async def execute_run(db: AsyncSession, run_id: UUID, runner: Any = None) -> Run
     resource_limits = dict(DEFAULT_RESOURCE_LIMITS)
     resource_limits.update(TOOL_RESOURCE_PROFILES.get(run.tool, {}))
     network = os.environ.get("ANOMALY_RUNNER_NETWORK", "none").strip() or "none"
+    egress_allowlist = [
+        item.strip()
+        for item in os.environ.get("ANOMALY_RUNNER_EGRESS_ALLOWLIST", "").split(",")
+        if item.strip()
+    ]
     if network != "none":
         await AuditService.log(
             actor_id=run.user_id,
@@ -260,7 +264,11 @@ async def execute_run(db: AsyncSession, run_id: UUID, runner: Any = None) -> Run
             resource_id=run.id,
             engagement_id=run.engagement_id,
             organization_id=getattr(engagement, "organization_id", None),
-            metadata={"tool": run.tool, "network": network},
+            metadata={
+                "tool": run.tool,
+                "network": network,
+                "egress_allowlist_count": len(egress_allowlist),
+            },
             db=db,
         )
     run_spec = RunSpec(
@@ -272,6 +280,8 @@ async def execute_run(db: AsyncSession, run_id: UUID, runner: Any = None) -> Run
         timeout_s=DEFAULT_RUN_TIMEOUT_S,
         network=network,
         resource_limits=resource_limits,
+        egress_allowlist=egress_allowlist,
+        max_artifacts=MAX_ARTIFACTS_PER_RUN,
     )
     try:
         runner_result = await asyncio.wait_for(

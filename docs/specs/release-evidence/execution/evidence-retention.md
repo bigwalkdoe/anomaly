@@ -28,7 +28,17 @@ Evidence rows carry `organization_id` for tenant scoping. Report traceability (`
 
 Verified by the existing evidence/report integrity coverage (see `tests/api/test_evidence.py`, `tests/reporting`) and the design spec note that SHA/provenance, provenance (org/engagement/run/finding/collector/tool/storage_key), tamper detection, and traceability are all in place.
 
-Object-store checksum verification / full object-store retention enforcement is deferred per the design spec (TASKS.md remaining items); it is listed as a residual risk in the release record rather than a closed gate.
+## Object-store verification and retention wiring (Task 4)
+
+- **Object-store checksum verification:** upload evidence records `bucket`, `object_name`, and `storage_backend` in metadata; `/api/evidence/{id}/integrity` fetches the object through the MinIO client, recomputes SHA-256, and returns `storage_verification: "object_store"` plus `verification: "match" | "mismatch"` and `computed_sha256`. Object handles are closed and connections released in a `finally` block; fetch failures degrade to `unavailable`.
+- **Retention wiring:** `purge_expired_records` was already implemented behind `evidence_retention_days` / `report_retention_days` (disabled when `<= 0`). The worker now schedules `purge_retention_task` daily at 03:00 (`apps/worker/src/anomaly_worker/main.py`, `apps/worker/src/anomaly_worker/tasks.py`).
+
+Verified by:
+- `tests/api/test_evidence.py::test_evidence_integrity_verifies_object_store_checksum`
+- `tests/api/test_evidence.py::test_evidence_integrity_detects_object_store_tampering`
+- `tests/core/test_retention.py::test_worker_retention_task_is_wired_to_purge`
+
+Full object-store migration/enumeration remains out of scope; see `docs/specs/release-evidence/gaps/evidence-integrity.md`.
 
 ## Audit log retention vs SECURITY.md (Step 3.8)
 

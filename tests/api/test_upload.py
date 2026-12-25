@@ -6,6 +6,7 @@ from anomaly_core.models import (
     Engagement,
     EngagementMember,
     EngagementMode,
+    Evidence,
     Membership,
     Organization,
     Role,
@@ -93,3 +94,24 @@ async def test_upload_sanitizes_filename(client, db_session, monkeypatch):
     assert body["filename"] == "evil..name.txt"
     assert ".." not in body["object_name"].split("/", 1)[-1].replace("evil..name.txt", "")
     assert body["size"] == 5
+
+
+@pytest.mark.asyncio
+async def test_upload_records_object_store_metadata_for_integrity(client, db_session, monkeypatch):
+    monkeypatch.setattr("anomaly_api.routers.upload.get_minio_client", lambda: _FakeMinio())
+
+    owner, eng = await _seed_upload_context(db_session, "metadata")
+    headers = {"Authorization": f"Bearer {create_access_token(owner.id, [RoleName.admin.value])}"}
+    files = {"file": ("evidence.txt", b"evidence-bytes", "text/plain")}
+
+    resp = await client.post(f"/api/upload/engagements/{eng.id}", headers=headers, files=files)
+    assert resp.status_code == 201
+    body = resp.json()
+
+    evidence = await db_session.scalar(select(Evidence).where(Evidence.engagement_id == eng.id))
+    assert evidence is not None
+    assert evidence.collector == "upload"
+    assert evidence.storage_key == f"anomaly-evidence/{body['object_name']}"
+    assert evidence.metadata["bucket"] == "anomaly-evidence"
+    assert evidence.metadata["object_name"] == body["object_name"]
+    assert evidence.metadata["storage_backend"] == "minio"

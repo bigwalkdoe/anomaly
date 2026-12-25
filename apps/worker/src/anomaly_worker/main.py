@@ -5,7 +5,7 @@ import os
 from arq import cron
 from arq.connections import RedisSettings
 
-from .tasks import dispatch_schedules_task, execute_run_task
+from .tasks import dispatch_schedules_task, execute_run_task, purge_retention_task
 
 # Production default: runs execute through the isolated Docker runner. Override with
 # ANOMALY_RUNNER=fake for local/dev. Inline runs (RUNNER_MODE=inline /
@@ -15,6 +15,9 @@ os.environ.setdefault("ANOMALY_RUNNER", "docker")
 
 class WorkerSettings:
     functions = [execute_run_task]
-    cron_jobs = [cron(dispatch_schedules_task, minute=None, second=0)]
+    cron_jobs = [
+        cron(dispatch_schedules_task, minute=None, second=0),
+        cron(purge_retention_task, hour=3, minute=0, second=0),
+    ]
     redis_settings = RedisSettings()
     max_jobs = 10
