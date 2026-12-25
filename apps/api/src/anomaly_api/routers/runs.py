@@ -5,7 +5,7 @@ from uuid import UUID
 
 from anomaly_core.assessment_idempotency import InvalidIdempotencyKey
 from anomaly_core.db import SessionLocal
-from anomaly_core.models import Engagement, RoleName, Run
+from anomaly_core.models import Engagement, RoleName, Run, RunStatus
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -136,4 +136,37 @@ async def get_run(run_id: str, user: CurrentUser, db: DbSession):
     # Runs are not readable by client_viewer members.
     if not await engagement_accessible(db, user, engagement, min_role=RoleName.pentester):
         raise HTTPException(status_code=403, detail="Forbidden")
+    return RunResponse.model_validate(run)
+
+@router.post(
+    "/api/runs/{run_id}/cancel",
+    response_model=RunResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def cancel_run(run_id: str, user: CurrentUser, db: DbSession):
+    try:
+        rid = UUID(str(run_id))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid run_id") from None
+    run = await db.get(Run, rid)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    engagement = await db.get(Engagement, run.engagement_id)
+    from anomaly_core.rbac import engagement_accessible
+
+    if (
+        engagement is None
+        or not child_organization_matches_engagement(run, engagement)
+        or not await engagement_accessible(db, user, engagement, min_role=RoleName.client_viewer)
+    ):
+        raise HTTPException(status_code=404, detail="Run not found")
+    if not await engagement_accessible(db, user, engagement, min_role=RoleName.pentester):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    if run.status in (RunStatus.succeeded, RunStatus.failed, RunStatus.cancelled):
+        raise HTTPException(status_code=409, detail="Run already finished")
+
+    run.cancel_requested = True
+    await db.commit()
+    await db.refresh(run)
     return RunResponse.model_validate(run)

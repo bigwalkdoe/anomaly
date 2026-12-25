@@ -17,6 +17,7 @@ from anomaly_core.models import (
     ReportStatus,
     RoleName,
     Run,
+    RunStatus,
     Scope,
 )
 from anomaly_reporting import ReportGenerator
@@ -318,6 +319,34 @@ async def v1_get_run(request: Request, run_id: UUID, user: CurrentUser, db: DbSe
         raise HTTPException(status_code=403, detail="Forbidden")
     return _envelope(
         request, {"id": str(run.id), "status": run.status.value, "scope_warning": run.scope_warning}
+    )
+
+
+@router.post("/runs/{run_id}/cancel")
+async def v1_cancel_run(request: Request, run_id: UUID, user: CurrentUser, db: DbSession):
+    run = await db.get(Run, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    engagement = await db.get(Engagement, run.engagement_id)
+    from anomaly_core.rbac import engagement_accessible
+
+    if (
+        engagement is None
+        or not child_organization_matches_engagement(run, engagement)
+        or not await engagement_accessible(db, user, engagement, min_role=RoleName.client_viewer)
+    ):
+        raise HTTPException(status_code=404, detail="Run not found")
+    if not await engagement_accessible(db, user, engagement, min_role=RoleName.pentester):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    if run.status in (RunStatus.succeeded, RunStatus.failed, RunStatus.cancelled):
+        raise HTTPException(status_code=409, detail="Run already finished")
+
+    run.cancel_requested = True
+    await db.commit()
+    await db.refresh(run)
+    return _envelope(
+        request, {"id": str(run.id), "status": run.status.value, "cancel_requested": True}
     )
 
 

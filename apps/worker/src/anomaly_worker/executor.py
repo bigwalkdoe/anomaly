@@ -3,11 +3,13 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import os
+import threading
 from typing import Any
 from urllib.parse import urlparse
 from uuid import UUID
 
 from anomaly_core.audit import AuditService
+from anomaly_core.db import SessionLocal
 from anomaly_core.execution import validate_execution_manifest
 from anomaly_core.findings import finding_fingerprint
 from anomaly_core.models import (
@@ -271,6 +273,19 @@ async def execute_run(db: AsyncSession, run_id: UUID, runner: Any = None) -> Run
             },
             db=db,
         )
+    cancel_event = threading.Event()
+
+    async def _poll_cancel():
+        while not cancel_event.is_set():
+            await asyncio.sleep(0.5)
+            async with SessionLocal() as poll_db:
+                db_run = await poll_db.get(Run, run.id)
+                if db_run is not None and db_run.cancel_requested:
+                    cancel_event.set()
+                    break
+
+    poll_task = asyncio.create_task(_poll_cancel())
+
     run_spec = RunSpec(
         tool=run.tool,
         image=tool_image,
@@ -282,13 +297,16 @@ async def execute_run(db: AsyncSession, run_id: UUID, runner: Any = None) -> Run
         resource_limits=resource_limits,
         egress_allowlist=egress_allowlist,
         max_artifacts=MAX_ARTIFACTS_PER_RUN,
+        cancel_event=cancel_event,
     )
     try:
         runner_result = await asyncio.wait_for(
             runner.run(run_spec), timeout=run_spec.timeout_s + 10
         )
+        poll_task.cancel()
     except TimeoutError:
         runner_result = RunResult(exit_code=124, stdout="", stderr="Execution timed out")
+        poll_task.cancel()
         await AuditService.log(
             actor_id=run.user_id,
             action="run.timeout",
@@ -503,7 +521,10 @@ async def execute_run(db: AsyncSession, run_id: UUID, runner: Any = None) -> Run
         db.add(finding)
 
     exit_code = getattr(runner_result, "exit_code", 0)
-    run.status = RunStatus.succeeded if exit_code == 0 else RunStatus.failed
+    if exit_code == 130:
+        run.status = RunStatus.cancelled
+    else:
+        run.status = RunStatus.succeeded if exit_code == 0 else RunStatus.failed
     await AuditService.log(
         actor_id=run.user_id,
         action="run.complete",
