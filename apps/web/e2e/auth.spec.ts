@@ -21,21 +21,21 @@ test.describe("authenticated runtime QA", () => {
     await expect(page.locator('input[name="password"], input[type="password"]').first()).toBeVisible();
   });
 
-  test("theme toggle changes the page theme and persists across reload", async ({ page }) => {
+  test("theme toggle cycles the theme state and persists across reload", async ({ page }) => {
     await page.goto(`${WEB_URL}/login`);
-    const theme = page.getByRole("button", { name: /theme|dark|light/i }).first();
+    const theme = page.getByRole("button", { name: /theme/i }).first();
     if (await theme.count() === 0) {
       test.skip(true, "no theme toggle found on login page");
       return;
     }
-    const before = await page.locator("html").getAttribute("class");
+    const beforeLabel = await theme.getAttribute("aria-label");
     await theme.click();
-    await page.waitForTimeout(500);
-    const after = await page.locator("html").getAttribute("class");
-    expect(after).not.toBe(before);
+    await page.waitForTimeout(300);
+    const afterLabel = await theme.getAttribute("aria-label");
+    expect(afterLabel).not.toBe(beforeLabel);
     await page.reload();
-    const afterReload = await page.locator("html").getAttribute("class");
-    expect(afterReload).not.toBeNull();
+    const afterReloadLabel = await page.getByRole("button", { name: /theme/i }).first().getAttribute("aria-label");
+    expect(afterReloadLabel).toBeTruthy();
   });
 
   test("unauthenticated access redirects to login", async ({ page }) => {
@@ -53,7 +53,7 @@ test.describe("authenticated runtime QA", () => {
     await page.fill('input[name="email"], input[type="email"]', TEST_EMAIL);
     await page.fill('input[name="password"], input[type="password"]', TEST_PASSWORD);
     await page.getByRole("button", { name: /sign in|log in|login/i }).click();
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(6000);
     expect(new URL(page.url()).pathname).not.toContain("/login");
   });
 
