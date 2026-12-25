@@ -152,10 +152,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 _cors_origins_raw = os.environ.get("ANOMALY_CORS_ORIGINS") or os.environ.get(
-    "CORS_ALLOW_ORIGINS", "*"
+    "CORS_ALLOW_ORIGINS", ""
 )
-_cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()] or ["*"]
-_cors_allow_credentials = _cors_origins != ["*"]
+_cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()]
+_cors_allow_credentials = bool(_cors_origins)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
