@@ -246,7 +246,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ---
 
-### B6. Compliance mappings
+### B6. Compliance mappings ✅
+
+*Implemented:* `ComplianceFramework`/`Control`/`FindingControlMapping` models + migration `107d7b1cd3ac` (clean upgrade+downgrade); default frameworks seeded (NIST CSF 2.0, CIS Controls v8, OWASP Top 10 2021); `compliance_for_engagement` coverage/gap computation; router `compliance.py` with list frameworks/controls, map/unmap finding→controls (pentester-enforced), and engagement coverage/gap scoring; web page `apps/web/app/compliance/page.tsx`. 3 new tests pass (seed, map/coverage/unmap/idempotent, validation). Commit `74f7f73`.
 
 **Goal:** Control frameworks (NIST, CIS, OWASP) mapped to findings.
 
