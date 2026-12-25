@@ -15,7 +15,7 @@ Each box requires a linked artifact in the release record: command output, a con
 
 ### Migration and data
 
-- [ ] `alembic heads` reports exactly one head, `b2c3d4e5f6a7 (head)`; link the output.
+- [ ] `alembic heads` reports exactly one head, `d4e5f6a7b8c9 (head)`; link the output.
 - [ ] `alembic upgrade head` succeeds against a clean PostgreSQL database and `alembic check` reports no new operations; link both outputs.
 - [ ] Production backups are verified by a restore test, and the restore point is recorded in the release record.
 - [ ] Seed/demo data is absent from the production database; link the verification query or snapshot.

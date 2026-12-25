@@ -62,7 +62,7 @@ Re-run the three quality gates on `main` and record outputs as the release basel
 Evidence: command outputs saved to `docs/specs/release-evidence/baseline/` (committed by path).
 
 ### Phase 1 — Migration & data gate
-- Verify `alembic heads` == `b2c3d4e5f6a7 (head)`; `alembic upgrade head` + `alembic check` on a clean Postgres 16 DB (docker).
+- Verify `alembic heads` == `d4e5f6a7b8c9 (head)`; `alembic upgrade head` + `alembic check` on a clean Postgres 16 DB (docker).
 - Verify no seed/demo data in production DB path (query snapshot).
 - Document downgrade strategy for the unnamed-FK historical migration (remaining item in `TASKS.md`).
 

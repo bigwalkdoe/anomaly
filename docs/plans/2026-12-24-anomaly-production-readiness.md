@@ -14,7 +14,7 @@
 
 - Python 3.12+; uv workspace with 7 packages + 3 apps (`packages/core`, `packages/tools`, `packages/ai`, `packages/reporting`, `packages/integrations`, `packages/common`, `apps/api`, `apps/worker`, `apps/cli`).
 - FastAPI REST + WebSocket control plane; ARQ worker; DockerRunner execution; Next.js web UI; Typer CLI.
-- Alembic single head `b2c3d4e5f6a7` must be preserved; migrations additive only.
+- Alembic single head `d4e5f6a7b8c9` must be preserved; migrations additive only.
 - Defaults are insecure (`JWT_SECRET`, `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `MINIO_ACCESS_KEY=minioadmin`, `CORS_ORIGINS` default localhost) — replaced via env/secret manager, never hardcoded.
 - Keep `ruff check .` clean, `python3 -m mypy packages apps` clean, full `pytest` suite green on every commit.
 - Public API contract unchanged except where production-readiness requires it (e.g., no new required headers on existing endpoints).
@@ -92,7 +92,7 @@ Run from `packages/core`:
 ../../.venv/bin/alembic upgrade head >> .../alembic.out 2>&1
 ../../.venv/bin/alembic check >> .../alembic.out 2>&1
 ```
-Expected: single head `b2c3d4e5f6a7 (head)`, upgrade succeeds, "No new upgrade operations detected"
+Expected: single head `d4e5f6a7b8c9 (head)`, upgrade succeeds, "No new upgrade operations detected"
 
 - [ ] **Step 0.5: Commit baseline evidence**
 
@@ -109,13 +109,13 @@ git commit -m "docs: record production-readiness baseline evidence"
 - Modify: `docs/PRODUCTION_READINESS.md` (check migration/data boxes)
 
 **Interfaces:**
-- Consumes: Alembic head `b2c3d4e5f6a7` from Task 0.
+- Consumes: Alembic head `d4e5f6a7b8c9` from Task 0.
 - Produces: migration evidence + downgrade-strategy note.
 
 - [ ] **Step 1.1: Verify single Alembic head**
 
 Run: `cd packages/core && ../../.venv/bin/alembic heads`
-Expected: exactly one head, `b2c3d4e5f6a7 (head)`
+Expected: exactly one head, `d4e5f6a7b8c9 (head)`
 
 - [ ] **Step 1.2: Upgrade clean Postgres 16 DB and run `alembic check`**
 
