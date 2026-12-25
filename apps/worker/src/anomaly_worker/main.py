@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+import os
+
 from arq import cron
 from arq.connections import RedisSettings
 
 from .tasks import dispatch_schedules_task, execute_run_task
+
+# Production default: runs execute through the isolated Docker runner. Override with
+# ANOMALY_RUNNER=fake for local/dev. Inline runs (RUNNER_MODE=inline /
+# ANOMALY_INLINE_RUNS) are not enabled for the production worker.
+os.environ.setdefault("ANOMALY_RUNNER", "docker")
 
 
 class WorkerSettings:

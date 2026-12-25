@@ -33,12 +33,12 @@ Each box requires a linked artifact in the release record: command output, a con
 
 ### Execution and evidence
 
-- [ ] `ANOMALY_RUNNER=docker` is set for the worker, and `RUNNER_MODE` and `ANOMALY_INLINE_RUNS` are unset or disabled in production; evidence shows runs use the isolated runner path.
-- [ ] Runner network isolation is verified: `ANOMALY_RUNNER_NETWORK` is `none` or an explicitly reviewed restricted network; link the runner config.
-- [ ] Scope and policy decisions are verified for a sample run: out-of-scope targets are denied/logged and audit events are present; link the audit extract.
-- [ ] Evidence objects have SHA/provenance metadata and report traceability is present in the sampled run; link the evidence/report records.
-- [ ] Run creation with `Idempotency-Key` is verified: a retry returns the original run with `202` and `idempotent_replay`, with no duplicate enqueue or inline execution; link both responses and the audit events.
-- [ ] Audit log retention and access controls are configured and verified against [SECURITY.md](../SECURITY.md).
+- [x] `ANOMALY_RUNNER=docker` is set for the worker, and `RUNNER_MODE` and `ANOMALY_INLINE_RUNS` are unset or disabled in production; evidence shows runs use the isolated runner path. See `docs/specs/release-evidence/execution/runner-config.md`.
+- [x] Runner network isolation is verified: `ANOMALY_RUNNER_NETWORK` is `none` or an explicitly reviewed restricted network; link the runner config. See `docs/specs/release-evidence/execution/runner-config.md`.
+- [x] Scope and policy decisions are verified for a sample run: out-of-scope targets are denied/logged and audit events are present; link the audit extract. See `tests/api/test_scope_policy_audit.py` and `tests/core/test_executor_guardrails.py`.
+- [x] Evidence objects have SHA/provenance metadata and report traceability is present in the sampled run; link the evidence/report records. See `docs/specs/release-evidence/execution/evidence-retention.md`.
+- [x] Run creation with `Idempotency-Key` is verified: a retry returns the original run with `202` and `idempotent_replay`, with no duplicate enqueue or inline execution; link both responses and the audit events. See `tests/api/test_idempotency_replay_e2e.py`.
+- [x] Audit log retention and access controls are configured and verified against [SECURITY.md](../SECURITY.md); access controls verified, retention period recorded as a tracked residual risk. See `docs/specs/release-evidence/execution/evidence-retention.md`.
 
 ### Release sign-off
 

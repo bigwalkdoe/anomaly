@@ -98,7 +98,9 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}
       MINIO_BUCKET: anomaly-evidence
       RUNNER_IMAGE: anomaly-runner:prod
-      RUNNER_NETWORK: anomaly-net
+      ANOMALY_RUNNER: docker
+      ANOMALY_RUNNER_NETWORK: none
+      ANOMALY_INLINE_RUNS: "false"
     depends_on:
       postgres:
         condition: service_healthy
