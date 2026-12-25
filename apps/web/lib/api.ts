@@ -19,47 +19,36 @@ function getRefreshToken(): string | null {
 }
 
 async function refreshAccessToken(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return null;
   try {
-    const data = await fetchApiJson<TokenResponse>("/api/auth/refresh", {
+    await fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: "POST",
-      body: JSON.stringify({ refresh_token: refreshToken }),
+      credentials: "include",
+      cache: "no-store",
     });
-    localStorage.setItem(TOKEN_KEY, data.access_token);
-    if (data.refresh_token) {
-      localStorage.setItem(REFRESH_KEY, data.refresh_token);
-    }
-    return data.access_token;
+    return "ok";
   } catch {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_KEY);
     return null;
   }
 }
 
 async function fetchApi(path: string, options: RequestInit = {}): Promise<Response> {
-  const token = getAuthToken();
   const headers = new Headers(options.headers);
   if (options.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-  const init: RequestInit = { ...options, headers, cache: "no-store" };
+  const init: RequestInit = { ...options, headers, cache: "no-store", credentials: "include" };
   let res = await fetch(`${API_BASE_URL}${path}`, init);
 
   if (res.status === 401) {
-    const newToken = await refreshAccessToken();
-    if (newToken) {
-      const retryHeaders = new Headers(options.headers);
-      retryHeaders.set("Authorization", `Bearer ${newToken}`);
-      res = await fetch(`${API_BASE_URL}${path}`, {
-        ...options,
-        headers: retryHeaders,
+    try {
+      await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
         cache: "no-store",
       });
+      res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers, cache: "no-store", credentials: "include" });
+    } catch {
+      // ignore
     }
   }
 

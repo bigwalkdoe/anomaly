@@ -16,7 +16,7 @@ from anomaly_core.auth import (
 from anomaly_core.models import LoginAttempt, MFASecret, Role, RoleName, User
 from anomaly_core.rbac import ensure_default_rbac
 from anomaly_core.tenancy import get_user_memberships
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select, text
 
 from anomaly_api.deps import CurrentUser, DbSession, get_optional_user
@@ -31,6 +31,33 @@ from anomaly_api.schemas.auth import (
 )
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+def _set_auth_cookies(response: Response, access: str, refresh: str) -> None:
+    response.set_cookie(
+        key="anomaly_access_token",
+        value=access,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=15 * 60,
+        path="/",
+    )
+    response.set_cookie(
+        key="anomaly_refresh_token",
+        value=refresh,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=7 * 24 * 3600,
+        path="/",
+    )
+
+
+def _clear_auth_cookies(response: Response) -> None:
+    response.delete_cookie("anomaly_access_token", path="/")
+    response.delete_cookie("anomaly_refresh_token", path="/")
+
+
 
 # Stable key for the transaction-scoped advisory lock that serializes
 # first-user bootstrap across concurrent registration requests.
@@ -88,6 +115,7 @@ async def _is_first_user(db: DbSession) -> bool:
 async def register(
     payload: RegisterRequest,
     db: DbSession,
+    response: Response,
     current_user: Annotated[User | None, Depends(get_optional_user)],
 ) -> TokenResponse:
     await _ensure_roles(db)
@@ -118,11 +146,12 @@ async def register(
 
     tokens = await _issue_tokens(db, user)
     await db.commit()
+    _set_auth_cookies(response, tokens.access_token, tokens.refresh_token)
     return tokens
 
 
 @router.post("/login", response_model=LoginResponse)
-async def login(payload: LoginRequest, db: DbSession) -> LoginResponse:
+async def login(payload: LoginRequest, db: DbSession, response: Response) -> LoginResponse:
     from datetime import UTC, datetime, timedelta
 
     user = await db.scalar(select(User).where(User.email == payload.email))
@@ -188,6 +217,7 @@ async def login(payload: LoginRequest, db: DbSession) -> LoginResponse:
     # No MFA - issue tokens directly
     tokens = await _issue_tokens(db, user)
     await db.commit()
+    _set_auth_cookies(response, tokens.access_token, tokens.refresh_token)
     return LoginResponse(
         mfa_required=False,
         access_token=tokens.access_token,
@@ -198,19 +228,38 @@ async def login(payload: LoginRequest, db: DbSession) -> LoginResponse:
 
 
 @router.post("/refresh", response_model=TokenResponse)
-async def refresh(payload: RefreshRequest, db: DbSession) -> TokenResponse:
-    access, refresh_token = await rotate_refresh_token(db, payload.refresh_token)
+async def refresh(
+    request: Request,
+    payload: RefreshRequest,
+    db: DbSession,
+    response: Response,
+) -> TokenResponse:
+    incoming = payload.refresh_token or request.cookies.get("anomaly_refresh_token")
+    if not incoming:
+        raise HTTPException(status_code=401, detail="Missing refresh token")
+    access, refresh_token = await rotate_refresh_token(db, incoming)
     await db.commit()
+    _set_auth_cookies(response, access, refresh_token)
     return TokenResponse(access_token=access, refresh_token=refresh_token)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(payload: RefreshRequest, db: DbSession) -> None:
-    token_payload = decode_token(payload.refresh_token)
-    if token_payload.type != "refresh":
-        raise HTTPException(status_code=400, detail="Not a refresh token")
-    await revoke_refresh_token(db, token_payload)
+async def logout(
+    request: Request,
+    payload: RefreshRequest,
+    db: DbSession,
+    response: Response,
+) -> None:
+    incoming = payload.refresh_token or request.cookies.get("anomaly_refresh_token")
+    if incoming:
+        try:
+            token_payload = decode_token(incoming)
+            if token_payload.type == "refresh":
+                await revoke_refresh_token(db, token_payload)
+        except Exception:
+            pass
     await db.commit()
+    _clear_auth_cookies(response)
 
 
 @router.get("/me", response_model=UserResponse)

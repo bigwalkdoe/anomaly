@@ -89,6 +89,7 @@ async def test_logout_revokes_refresh_token(client):
 @pytest.mark.asyncio
 async def test_second_registration_requires_admin(client):
     await _register(client)
+    client.cookies.clear()
     response = await client.post(
         "/api/auth/register",
         json={"email": "other@example.com", "name": "Other", "password": "another-password"},

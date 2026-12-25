@@ -8,7 +8,7 @@ from uuid import UUID
 
 from anomaly_core.audit import AuditService
 from anomaly_core.evidence_migration import migrate_inline_evidence
-from anomaly_core.models import Engagement, Evidence, Finding, Run, RoleName
+from anomaly_core.models import Engagement, Evidence, Finding, RoleName, Run
 from anomaly_core.rbac import accessible_engagement_ids, engagement_accessible
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import or_, select

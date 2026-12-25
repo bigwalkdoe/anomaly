@@ -24,13 +24,19 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 
 async def get_optional_user(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
     db: DbSession,
 ) -> User | None:
-    if credentials is None:
+    token = None
+    # Prefer httpOnly cookie, fall back to Bearer header for API clients
+    token = request.cookies.get("anomaly_access_token")
+    if not token and credentials is not None:
+        token = credentials.credentials
+    if not token:
         return None
     try:
-        payload = decode_token(credentials.credentials)
+        payload = decode_token(token)
     except HTTPException:
         return None
     if payload.type != "access":

@@ -30,9 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("anomaly_token");
-    setToken(stored);
-    setIsLoading(false);
+    fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/auth/me`, { credentials: "include", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setToken("cookie");
+        setIsLoading(false);
+      })
+      .catch(() => setIsLoading(false));
   }, []);
 
   const login = async (email: string, password: string): Promise<LoginResult> => {
@@ -47,12 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.mfa_required) {
         return { ok: false, mfaRequired: true, error: "Multi-factor authentication is required for this account." };
       }
-      if (data.access_token) {
-        setToken(data.access_token);
-        localStorage.setItem("anomaly_token", data.access_token);
-        if (data.refresh_token) {
-          localStorage.setItem("anomaly_refresh_token", data.refresh_token);
-        }
+      if (!data.mfa_required) {
+        setToken("cookie");
         return { ok: true };
       }
       return { ok: false, error: "Login response did not include an access token." };
@@ -63,9 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    fetch("/api/auth/logout", { method: "POST", credentials: "include", cache: "no-store" }).catch(() => {});
     setToken(null);
-    localStorage.removeItem("anomaly_token");
-    localStorage.removeItem("anomaly_refresh_token");
   };
 
   return (
