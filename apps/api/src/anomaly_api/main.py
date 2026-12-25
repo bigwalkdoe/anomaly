@@ -22,6 +22,7 @@ from anomaly_api.routers import (
     api_keys,
     audit,
     auth,
+    compliance,
     dashboard,
     engagements,
     evidence,
@@ -192,5 +193,6 @@ app.include_router(mfa.router)
 app.include_router(schedules.router)
 app.include_router(reports.router)
 app.include_router(vulnerabilities.router)
+app.include_router(compliance.router)
 app.include_router(ai.router)
 app.include_router(v1_slice.router)

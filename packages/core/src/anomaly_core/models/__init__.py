@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .approval import Approval, ApprovalStatus
 from .audit import AuditLog
+from .compliance import ComplianceFramework, Control, FindingControlMapping
 from .cron_schedule import CronSchedule
 from .engagement import (
     Engagement,
@@ -76,6 +77,9 @@ __all__ = [
     "ApprovalStatus",
     "Playbook",
     "PlaybookStep",
+    "ComplianceFramework",
+    "Control",
+    "FindingControlMapping",
     "Tag",
     "RoleName",
     "RefreshToken",
