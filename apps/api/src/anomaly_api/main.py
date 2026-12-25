@@ -28,6 +28,7 @@ from anomaly_api.routers import (
     evidence,
     findings,
     health,
+    incidents,
     metrics,
     mfa,
     notifications,
@@ -194,5 +195,6 @@ app.include_router(schedules.router)
 app.include_router(reports.router)
 app.include_router(vulnerabilities.router)
 app.include_router(compliance.router)
+app.include_router(incidents.router)
 app.include_router(ai.router)
 app.include_router(v1_slice.router)

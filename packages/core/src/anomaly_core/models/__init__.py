@@ -26,6 +26,7 @@ from .finding import (
     ReportStatus,
     Tag,
 )
+from .incident import Incident, IncidentEvent, IncidentSeverity, IncidentStatus
 from .login_attempt import LoginAttempt
 from .membership import EngagementMember
 from .mfa import MFASecret
@@ -80,6 +81,10 @@ __all__ = [
     "ComplianceFramework",
     "Control",
     "FindingControlMapping",
+    "Incident",
+    "IncidentEvent",
+    "IncidentSeverity",
+    "IncidentStatus",
     "Tag",
     "RoleName",
     "RefreshToken",

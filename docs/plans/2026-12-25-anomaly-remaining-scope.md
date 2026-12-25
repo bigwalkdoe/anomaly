@@ -162,7 +162,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ---
 
-### B2. Defensive workflows
+### B2. Defensive workflows ✅
+
+*Implemented:* `Incident`/`IncidentEvent` models + migration `1b52545983d5` (clean upgrade+downgrade, single head); forward-only status workflow open→investigating→contained→resolved→closed with `resolved_at` stamping and 409 on invalid transitions; incident CRUD (pentester-enforced), timeline/audit trail endpoints, `POST /api/incidents/{id}/status`; defensive response templates endpoint (`/api/incidents/templates`); web-ready (typecheck clean). 4 new tests pass. Commit upcoming.
 
 **Goal:** Incident response and defensive playbooks.
 
