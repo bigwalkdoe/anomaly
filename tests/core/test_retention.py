@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from anomaly_core.models import (
+    AuditLog,
     Engagement,
     EngagementMode,
     Evidence,
@@ -81,7 +82,7 @@ async def test_purge_expired_records_disabled_by_default(db_session, monkeypatch
     await db_session.commit()
 
     deleted = await purge_expired_records(db_session)
-    assert deleted == {"evidence": 0, "reports": 0}
+    assert deleted == {"evidence": 0, "reports": 0, "audit_logs": 0}
     assert await db_session.scalar(select(Evidence.id).where(Evidence.id == ev.id)) is not None
 
 
@@ -141,7 +142,7 @@ async def test_purge_expired_records_deletes_old_rows(db_session, monkeypatch):
     await db_session.commit()
 
     deleted = await purge_expired_records(db_session, now=now)
-    assert deleted == {"evidence": 1, "reports": 1}
+    assert deleted == {"evidence": 1, "reports": 1, "audit_logs": 0}
     assert await db_session.scalar(select(Evidence.id).where(Evidence.id == ev_old.id)) is None
     assert await db_session.scalar(select(Evidence.id).where(Evidence.id == ev_new.id)) is not None
     assert await db_session.scalar(select(Report.id).where(Report.id == rep_old.id)) is None
@@ -165,4 +166,44 @@ async def test_worker_retention_task_is_wired_to_purge(db_session, monkeypatch):
 
     result = await tasks.purge_retention_task({})
 
-    assert result == {"evidence": 0, "reports": 0}
+    assert result == {"evidence": 0, "reports": 0, "audit_logs": 0}
+
+
+@pytest.mark.asyncio
+async def test_purge_expired_records_deletes_old_audit_logs(db_session, monkeypatch):
+    now = datetime.now(UTC)
+    _settings(monkeypatch, audit_log_retention_days=30)
+    role = await _get_admin_role(db_session)
+    user = User(email="audit@example.com", name="Audit", password_hash="x", roles=[role])
+    db_session.add(user)
+    await db_session.flush()
+    eng = Engagement(name="AuditEng", mode=EngagementMode.own_infra, owner_id=user.id)
+    db_session.add(eng)
+    await db_session.flush()
+
+    old_log = AuditLog(
+        actor_id=user.id,
+        action="test.old",
+        resource_type="test",
+        engagement_id=eng.id,
+        metadata_={},
+    )
+    old_log.created_at = now - timedelta(days=45)
+    fresh_log = AuditLog(
+        actor_id=user.id,
+        action="test.fresh",
+        resource_type="test",
+        engagement_id=eng.id,
+        metadata_={},
+    )
+    fresh_log.created_at = now - timedelta(days=5)
+    db_session.add_all([old_log, fresh_log])
+    await db_session.commit()
+
+    deleted = await purge_expired_records(db_session, now=now)
+    assert deleted["audit_logs"] == 1
+    assert await db_session.scalar(select(AuditLog.id).where(AuditLog.id == old_log.id)) is None
+    assert (
+        await db_session.scalar(select(AuditLog.id).where(AuditLog.id == fresh_log.id))
+        is not None
+    )

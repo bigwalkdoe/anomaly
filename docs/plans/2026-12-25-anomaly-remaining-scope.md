@@ -1,0 +1,288 @@
+# Anomaly — Remaining Scope Plan
+
+**Date:** 2026-12-25  
+**Branch:** `anomaly-remaining-scope` (off `main`)  
+**Status:** Approved for incremental execution
+
+## Overview
+
+This plan covers all remaining work after production-readiness closure. It is divided into two tracks:
+
+- **Track A — Operational Hardening**: close the remaining operational hardening gaps (items 1–5 from the roadmap).
+- **Track B — Platform Expansion**: new product features (items 6–12 from the roadmap).
+
+Each item is independently executable. Track A should be completed before Track B begins.
+
+---
+
+## Track A — Operational Hardening
+
+### A1. Audit log retention period
+
+**Goal:** Add configurable retention + purge to audit logs (currently only evidence/reports have retention).
+
+**Files:**
+- `packages/core/src/anomaly_core/models/audit_log.py` — verify `created_at` column exists
+- `packages/core/src/anomaly_core/retention.py` — add `audit_days` purge to `purge_expired_records`
+- `packages/core/src/anomaly_core/config.py` — add `audit_log_retention_days: int = 0` (disabled by default)
+- `apps/worker/src/anomaly_worker/tasks.py` — already calls `purge_expired_records` (no change needed)
+- `tests/core/test_retention.py` — add audit retention test cases
+- `docs/specs/release-evidence/gaps/` — update evidence-integrity.md
+
+**Acceptance criteria:**
+- `purge_expired_records` deletes audit logs older than `audit_log_retention_days` when > 0
+- Disabled by default (0 = no purge)
+- Worker cron already calls it; no new cron needed
+- Tests cover enabled/disabled/zero behavior
+
+**Estimated effort:** Small (1–2 hours)
+
+---
+
+### A2. Object-store migration
+
+**Goal:** Move legacy inline evidence into MinIO; add lifecycle rules for object cleanup.
+
+**Files:**
+- `packages/core/src/anomaly_core/runner.py` — ensure all evidence artifacts go to object storage
+- `apps/api/src/anomaly_api/routers/evidence.py` — add migration endpoint or background job
+- `apps/worker/src/anomaly_worker/tasks.py` — add `migrate_inline_evidence_task`
+- `apps/worker/src/anomaly_worker/main.py` — add cron for migration
+- `tests/api/test_evidence.py` — add migration test
+
+**Acceptance criteria:**
+- Inline evidence (storage_key without bucket/object_name) gets migrated to MinIO
+- Migrated records get bucket/object_name/storage_backend metadata
+- Migration is idempotent (re-running doesn't duplicate)
+- Old inline data is not deleted until migration is verified
+
+**Estimated effort:** Medium (4–6 hours)
+
+---
+
+### A3. Operator cancel endpoint
+
+**Goal:** Persisted cancel trigger so operators can cancel a running job via API; wire into `Run` model + executor.
+
+**Files:**
+- `packages/core/src/anomaly_core/models/run.py` — add `cancel_requested: bool = False` column + migration
+- `packages/core/alembic/versions/` — additive migration for cancel_requested
+- `apps/api/src/anomaly_api/routers/runs.py` — add `POST /api/runs/{id}/cancel` endpoint
+- `apps/api/src/anomaly_api/routers/v1_slice.py` — add v1 cancel endpoint
+- `apps/worker/src/anomaly_worker/executor.py` — check `cancel_requested` in `_wait_for_container` loop; create `threading.Event` from DB flag
+- `apps/worker/src/anomaly_worker/tasks.py` — pass cancel event to executor
+- `tests/api/test_runs.py` — cancel endpoint tests
+- `tests/core/test_runner_containment.py` — cancel propagation test
+
+**Acceptance criteria:**
+- `POST /api/runs/{id}/cancel` sets `cancel_requested=True` and returns 202
+- Worker picks up cancellation within 1 second (polls DB every 500ms)
+- Cancelled run ends with exit_code 130 and `status=cancelled`
+- Only pending/running runs can be cancelled (queued → cancelled, running → cancelled)
+- Admin/pentester roles can cancel; client_viewer cannot
+
+**Estimated effort:** Medium (4–6 hours)
+
+---
+
+### A4. Session cookie migration
+
+**Goal:** Move JWT from `localStorage` to httpOnly cookies + CSRF protection in the web client.
+
+**Files:**
+- `apps/api/src/anomaly_api/routers/auth.py` — set httpOnly cookies on login/refresh; remove tokens from JSON response (or keep for backward compat)
+- `apps/api/src/anomaly_api/middleware.py` — add CSRF token validation middleware
+- `apps/web/lib/api.ts` — remove localStorage token storage; use cookies automatically
+- `apps/web/components/AuthContext.tsx` — remove localStorage calls; rely on cookies
+- `tests/api/test_auth.py` — cookie-based auth tests
+- `tests/security/test_auth_security.py` — CSRF tests
+
+**Acceptance criteria:**
+- Login sets httpOnly, Secure, SameSite=Strict cookies for access/refresh tokens
+- API reads tokens from cookies when present (fallback to Bearer header for API clients)
+- CSRF token issued as non-httpOnly cookie; validated on state-changing requests
+- Web UI works without localStorage token storage
+- Existing Bearer-header API clients continue to work
+
+**Estimated effort:** Large (8–12 hours)
+
+---
+
+### A5. Authenticated runtime QA automation
+
+**Goal:** Playwright E2E tests for authenticated routes (theme toggle, accessibility, responsive, error/empty states).
+
+**Files:**
+- `apps/web/e2e/` — new Playwright test directory
+- `apps/web/playwright.config.ts` — Playwright configuration
+- `apps/web/package.json` — add Playwright dependency
+- `.github/workflows/ci.yml` — add E2E job
+
+**Acceptance criteria:**
+- Playwright runs against a real API + web UI (docker-compose or CI services)
+- Tests cover: login flow, engagement list, run creation, evidence upload, report generation
+- Tests cover: theme toggle persistence, responsive breakpoints, error states
+- Tests run in CI with screenshots on failure
+
+**Estimated effort:** Large (8–12 hours)
+
+---
+
+## Track B — Platform Expansion
+
+### B1. Asset intelligence
+
+**Goal:** Asset inventory, discovery, and fingerprinting.
+
+**Files:**
+- `packages/core/src/anomaly_core/models/asset.py` — Asset model (ip, hostname, port, service, version, first_seen, last_seen)
+- `packages/core/src/anomaly_core/alembic/versions/` — migration
+- `apps/api/src/anomaly_api/routers/assets.py` — CRUD + search endpoints
+- `apps/api/src/anomaly_api/routers/__init__.py` — register router
+- `apps/web/app/assets/` — asset inventory page
+- `tests/api/test_assets.py` — asset tests
+
+**Acceptance criteria:**
+- Assets are linked to engagements (engagement_id required)
+- Asset discovery from run results (auto-create from tool output)
+- Asset fingerprinting (service/version detection)
+- Search/filter by IP, hostname, service, engagement
+
+**Estimated effort:** Large (12–16 hours)
+
+---
+
+### B2. Defensive workflows
+
+**Goal:** Incident response and defensive playbooks.
+
+**Files:**
+- `packages/core/src/anomaly_core/models/incident.py` — Incident model (title, severity, status, engagement_id, description, timeline)
+- `packages/core/src/anomaly_core/alembic/versions/` — migration
+- `apps/api/src/anomaly_api/routers/incidents.py` — CRUD + status transition endpoints
+- `apps/web/app/incidents/` — incident management page
+- `tests/api/test_incidents.py` — incident tests
+
+**Acceptance criteria:**
+- Incidents linked to engagements and findings
+- Status workflow: open → investigating → contained → resolved
+- Timeline/audit trail per incident
+- Defensive playbooks (response templates)
+
+**Estimated effort:** Large (12–16 hours)
+
+---
+
+### B3. Full vulnerability lifecycle
+
+**Goal:** Status transitions, SLA tracking, remediation verification.
+
+**Files:**
+- `packages/core/src/anomaly_core/models/vulnerability.py` — enhance Finding model or create Vulnerability model with lifecycle fields
+- `apps/api/src/anomaly_api/routers/findings.py` — add status transition endpoints (open → confirmed → remediated → verified)
+- `apps/api/src/anomaly_api/routers/vulnerabilities.py` — add SLA tracking, remediation verification
+- `tests/api/test_vulnerabilities.py` — lifecycle tests
+
+**Acceptance criteria:**
+- Finding status transitions with role enforcement
+- SLA tracking (days to remediate by severity)
+- Remediation verification (re-scan confirmation)
+- Vulnerability metrics (MTTR, remediation rate)
+
+**Estimated effort:** Medium (6–8 hours)
+
+---
+
+### B4. Workflow engine
+
+**Goal:** Multi-step orchestration beyond scheduled runs.
+
+**Files:**
+- `packages/core/src/anomaly_core/models/workflow.py` — Workflow, WorkflowStep, WorkflowRun models
+- `packages/core/src/anomaly_core/alembic/versions/` — migration
+- `apps/api/src/anomaly_api/routers/workflows.py` — CRUD + execution endpoints
+- `apps/worker/src/anomaly_worker/tasks.py` — workflow execution task
+- `tests/api/test_workflows.py` — workflow tests
+
+**Acceptance criteria:**
+- Define workflows as ordered steps (tool, approval, notification)
+- Execute workflows with state tracking (step status, overall status)
+- Conditional branching (if finding severity > threshold, run additional tool)
+- Workflow templates (reusable definitions)
+
+**Estimated effort:** Large (16–20 hours)
+
+---
+
+### B5. Richer AI governance
+
+**Goal:** AI sessions, metering, policy-gated actions.
+
+**Files:**
+- `packages/ai/src/anomaly_ai/` — session management, token metering
+- `packages/core/src/anomaly_core/models/ai_session.py` — AISession model
+- `apps/api/src/anomaly_api/routers/ai.py` — enhance with session/metering endpoints
+- `tests/ai/test_ai.py` — session/metering tests
+
+**Acceptance criteria:**
+- AI sessions tracked per engagement/user
+- Token usage metered and attributed
+- Policy-gated AI actions (admin approval for risky suggestions)
+- AI audit trail (what was suggested, what was accepted)
+
+**Estimated effort:** Medium (8–10 hours)
+
+---
+
+### B6. Compliance mappings
+
+**Goal:** Control frameworks (NIST, CIS, OWASP) mapped to findings.
+
+**Files:**
+- `packages/core/src/anomaly_core/models/compliance.py` — ComplianceFramework, Control, FindingControlMapping models
+- `packages/core/src/anomaly_core/alembic/versions/` — migration
+- `apps/api/src/anomaly_api/routers/compliance.py` — CRUD + mapping endpoints
+- `apps/web/app/compliance/` — compliance dashboard page
+- `tests/api/test_compliance.py` — compliance tests
+
+**Acceptance criteria:**
+- Pre-loaded frameworks (NIST CSF, CIS Controls, OWASP Top 10)
+- Map findings to controls
+- Compliance score per engagement/framework
+- Gap analysis (which controls have no findings)
+
+**Estimated effort:** Medium (8–10 hours)
+
+---
+
+### B7. Billing/entitlements
+
+**Goal:** Subscriptions, quotas, usage metering.
+
+**Files:**
+- `packages/core/src/anomaly_core/models/billing.py` — Subscription, Plan, UsageRecord models
+- `packages/core/src/anomaly_core/alembic/versions/` — migration
+- `apps/api/src/anomaly_api/routers/billing.py` — subscription management, usage endpoints
+- `apps/web/app/billing/` — billing page
+- `tests/api/test_billing.py` — billing tests
+
+**Acceptance criteria:**
+- Plan definitions (free, pro, enterprise)
+- Usage quotas (max engagements, runs, AI tokens per plan)
+- Usage metering and enforcement (reject when quota exceeded)
+- Subscription lifecycle (trial, active, cancelled)
+
+**Estimated effort:** Large (16–20 hours)
+
+---
+
+## Execution order (recommended)
+
+1. **Track A first** (operational hardening) — A1, A3, A5 are smallest and most self-contained
+2. **Track B** (platform expansion) — B3 (vulnerability lifecycle) builds on existing findings; B6 (compliance) builds on findings + B3; B7 (billing) is last
+
+## Total estimated effort
+
+- Track A: ~36–48 hours
+- Track B: ~88–110 hours
+- **Total: ~124–158 hours**
