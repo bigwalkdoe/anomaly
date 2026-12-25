@@ -178,14 +178,6 @@ CI runs lint, typecheck, tests, Docker/build checks, web checks, Bandit, depende
 
 See [SECURITY.md](SECURITY.md) for the security policy and reporting process. If you discover a vulnerability, follow the private disclosure process documented there,do not open a public issue for sensitive security reports.
 
-## Roadmap
-
-1. **Stabilization**, keep migration, lint/type/test parity green; keep CI/security gates actionable.
-2. **Governed vertical slice**, tenant-aware, policy-gated, scope-validated execution with approvals, evidence integrity/provenance, and traceable reporting.
-3. **Tenancy & enforcement**, enforce the existing Organization/Workspace foundation consistently across API, WebSocket, exports, and workers.
-4. **Execution hardening**, real isolated runner containment, limits, and policy-before-execution controls.
-5. **Platform expansion**, asset intelligence, defensive workflows, workflow engine, richer AI governance, compliance outputs, and commercial/entitlement model.
-
 ## License
 
 [Apache 2.0](LICENSE)
