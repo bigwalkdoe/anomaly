@@ -183,7 +183,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ---
 
-### B3. Full vulnerability lifecycle
+### B3. Full vulnerability lifecycle ✅
+
+*Implemented:* `FindingStatus` extended with `verified`/`risk_accepted`; forward-only transition rules (`ALLOWED_TRANSITIONS`/`can_transition`); SLA due dates per severity (`sla_due_at`); remediation/verification timestamps (`remediated_at`/`verified_at`); `POST /api/findings/{id}/verify`; `GET /api/engagements/{id}/findings/metrics` (MTTR, remediation rate, SLA compliance); migration `781faf32869b` (verified upgrade+downgrade on clean DB, single head). 5 new lifecycle tests pass. Commit `9141122`/`671b9de`.
 
 **Goal:** Status transitions, SLA tracking, remediation verification.
 
