@@ -10,7 +10,7 @@ Each box requires a linked artifact in the release record: command output, a con
 
 - [x] `ruff check .` passes on the release commit; see `docs/specs/release-evidence/baseline/ruff.out` and commit evidence.
 - [x] `python3 -m mypy packages apps` passes on the release commit; see `docs/specs/release-evidence/baseline/mypy.out` and commit evidence.
-- [ ] The full `pytest` suite passes with the exact target set in [Evidence commands](#evidence-commands); link the summary line and test count (pending final release-commit run).
+- [x] The full `pytest` suite passes with the exact target set in [Evidence commands](#evidence-commands); link the summary line and test count. Verified: 258 passed, 0 failed. See `docs/specs/release-evidence/baseline/pytest.out` and the release record.
 - [ ] CI is green for the release commit, including lint, typecheck, tests, and security scans (CI green is deployment-blocking; runs on GitHub Actions for this commit).
 
 ### Migration and data
