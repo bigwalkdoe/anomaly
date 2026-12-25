@@ -6,7 +6,6 @@ from anomaly_core.models import (
     Engagement,
     EngagementMember,
     EngagementMode,
-    Finding,
     Role,
     RoleName,
     User,
@@ -24,10 +23,20 @@ async def _setup(client, db_session):
         pentester_role = Role(name=RoleName.pentester, description="pentester")
         db_session.add(pentester_role)
     await db_session.flush()
-    owner = User(email="iowner@example.com", name="Owner", password_hash=hash_password("pass"), roles=[admin_role])
+    owner = User(
+        email="iowner@example.com",
+        name="Owner",
+        password_hash=hash_password("pass"),
+        roles=[admin_role],
+    )
     db_session.add(owner)
     await db_session.flush()
-    p = User(email="ip@example.com", name="IP", password_hash=hash_password("pass"), roles=[pentester_role])
+    p = User(
+        email="ip@example.com",
+        name="IP",
+        password_hash=hash_password("pass"),
+        roles=[pentester_role],
+    )
     db_session.add(p)
     await db_session.flush()
     eng = Engagement(name="IE1", mode=EngagementMode.own_infra, owner_id=owner.id)
@@ -56,16 +65,23 @@ async def test_create_incident_with_timeline(client, db_session):
     resp = await client.post(
         f"/api/engagements/{eng_id}/incidents",
         headers={"Authorization": f"Bearer {token}"},
-        json={"title": "SQLi incident", "description": "detected", "severity": "high", "finding_id": fid},
+        json={
+            "title": "SQLi incident",
+            "description": "detected",
+            "severity": "high",
+            "finding_id": fid,
+        },
     )
     assert resp.status_code == 201
     body = resp.json()
     assert body["status"] == "open"
     assert body["finding_id"] == fid
 
-    timeline = (await client.get(
-        f"/api/incidents/{body['id']}/timeline", headers={"Authorization": f"Bearer {token}"}
-    )).json()
+    timeline = (
+        await client.get(
+            f"/api/incidents/{body['id']}/timeline", headers={"Authorization": f"Bearer {token}"}
+        )
+    ).json()
     assert len(timeline) == 1
     assert timeline[0]["kind"] == "created"
     assert "opened" in timeline[0]["message"]
@@ -85,7 +101,11 @@ async def test_incident_status_lifecycle_and_invalid_transition(client, db_sessi
         body = {"status": target}
         if note:
             body["note"] = note
-        return client.post(f"/api/incidents/{iid}/status", headers={"Authorization": f"Bearer {token}"}, json=body)
+        return client.post(
+            f"/api/incidents/{iid}/status",
+            headers={"Authorization": f"Bearer {token}"},
+            json=body,
+        )
 
     assert (await status("investigating")).status_code == 200
     assert (await status("contained")).status_code == 200
@@ -102,7 +122,11 @@ async def test_incident_status_lifecycle_and_invalid_transition(client, db_sessi
         json={"title": "Bad jump"},
     )
     bad = resp2.json()["id"]
-    r = await client.post(f"/api/incidents/{bad}/status", headers={"Authorization": f"Bearer {token}"}, json={"status": "closed"})
+    r = await client.post(
+        f"/api/incidents/{bad}/status",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"status": "closed"},
+    )
     assert r.status_code == 409
 
 
@@ -120,9 +144,18 @@ async def test_timeline_records_transitions_and_update(client, db_session):
         headers={"Authorization": f"Bearer {token}"},
         json={"severity": "high"},
     )
-    await client.post(f"/api/incidents/{iid}/status", headers={"Authorization": f"Bearer {token}"}, json={"status": "investigating"})
+    await client.post(
+        f"/api/incidents/{iid}/status",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"status": "investigating"},
+    )
 
-    timeline = (await client.get(f"/api/incidents/{iid}/timeline", headers={"Authorization": f"Bearer {token}"})).json()
+    timeline = (
+        await client.get(
+            f"/api/incidents/{iid}/timeline",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    ).json()
     kinds = [e["kind"] for e in timeline]
     assert kinds == ["created", "updated", "status_change"]
     # chronological order
@@ -133,10 +166,15 @@ async def test_timeline_records_transitions_and_update(client, db_session):
 @pytest.mark.asyncio
 async def test_templates_and_404_for_non_member(client, db_session):
     token, eng_id, _ = await _setup(client, db_session)
-    templates = (await client.get("/api/incidents/templates", headers={"Authorization": f"Bearer {token}"})).json()
+    templates = (
+        await client.get("/api/incidents/templates", headers={"Authorization": f"Bearer {token}"})
+    ).json()
     keys = {t["key"] for t in templates["templates"]}
     assert {"phishing", "ransomware", "data_breach", "ddos"} <= keys
 
     # nonexistent incident -> 404
-    r = await client.get("/api/incidents/00000000-0000-0000-0000-000000000000", headers={"Authorization": f"Bearer {token}"})
+    r = await client.get(
+        "/api/incidents/00000000-0000-0000-0000-000000000000",
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert r.status_code == 404

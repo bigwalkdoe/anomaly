@@ -20,8 +20,6 @@ from anomaly_core.tenancy import get_user_memberships
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select, text
 
-logger = logging.getLogger(__name__)
-
 from anomaly_api.deps import CurrentUser, DbSession, get_optional_user
 from anomaly_api.schemas.auth import (
     LoginRequest,
@@ -33,7 +31,10 @@ from anomaly_api.schemas.auth import (
     UserResponse,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
 
 def _set_auth_cookies(response: Response, access: str, refresh: str) -> None:
     response.set_cookie(
@@ -59,7 +60,6 @@ def _set_auth_cookies(response: Response, access: str, refresh: str) -> None:
 def _clear_auth_cookies(response: Response) -> None:
     response.delete_cookie("anomaly_access_token", path="/")
     response.delete_cookie("anomaly_refresh_token", path="/")
-
 
 
 # Stable key for the transaction-scoped advisory lock that serializes
