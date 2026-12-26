@@ -46,6 +46,7 @@ from .user import (
     role_permissions,
     user_roles,
 )
+from .workflow import Workflow, WorkflowRun, WorkflowRunStatus, WorkflowStatus, WorkflowStep
 
 __all__ = [
     "Organization",
@@ -95,6 +96,11 @@ __all__ = [
     "CronSchedule",
     "MFASecret",
     "LoginAttempt",
+    "Workflow",
+    "WorkflowRun",
+    "WorkflowRunStatus",
+    "WorkflowStatus",
+    "WorkflowStep",
     "Workspace",
     "Membership",
 ]

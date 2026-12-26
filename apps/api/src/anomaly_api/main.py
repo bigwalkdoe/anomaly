@@ -45,6 +45,7 @@ from anomaly_api.routers import (
     v1_slice,
     vulnerabilities,
     webhooks,
+    workflows,
     ws,
 )
 
@@ -198,5 +199,6 @@ app.include_router(vulnerabilities.router)
 app.include_router(compliance.router)
 app.include_router(incidents.router)
 app.include_router(assets.router)
+app.include_router(workflows.router)
 app.include_router(ai.router)
 app.include_router(v1_slice.router)

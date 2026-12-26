@@ -193,24 +193,9 @@ Implemented in commit `95dab61`: `Asset` model (ip/hostname/port/service/version
 
 ---
 
-### B4. Workflow engine
+### B4. Workflow engine ✅ *implemented*
 
-**Goal:** Multi-step orchestration beyond scheduled runs.
-
-**Files:**
-- `packages/core/src/anomaly_core/models/workflow.py` — Workflow, WorkflowStep, WorkflowRun models
-- `packages/core/src/anomaly_core/alembic/versions/` — migration
-- `apps/api/src/anomaly_api/routers/workflows.py` — CRUD + execution endpoints
-- `apps/worker/src/anomaly_worker/tasks.py` — workflow execution task
-- `tests/api/test_workflows.py` — workflow tests
-
-**Acceptance criteria:**
-- Define workflows as ordered steps (tool, approval, notification)
-- Execute workflows with state tracking (step status, overall status)
-- Conditional branching (if finding severity > threshold, run additional tool)
-- Workflow templates (reusable definitions)
-
-**Estimated effort:** Large (16–20 hours)
+Implemented in commit below: `Workflow`/`WorkflowStep`/`WorkflowRun` models (`packages/core/src/anomaly_core/models/workflow.py`), migration `11d44a4c3a97`, router `/api/workflows` (CRUD + `/execute` with state tracking and conditional branching) and `/api/workflows/runs/{id}`. Conditional branching supports `{"finding_severity": "high"}` gates on the engagement's highest finding severity and `{"field","op","value"}` gates on the previous step result. Templates via `is_template`. 7 API tests pass. *(Note: step execution records inline results deterministically; wiring external tool execution through the worker task is the follow-up.)*
 
 ---
 
