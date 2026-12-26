@@ -78,50 +78,81 @@ function CompliancePageInner() {
   }, [scores]);
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
+      <TopNav />
       <Sidebar />
-      <main className="flex-1 p-6">
-        <TopNav />
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight">Compliance</h1>
-        <p className="text-sm text-muted-foreground">
-          Framework coverage and gap analysis per engagement.
-        </p>
+      <main className="md:ml-64 p-4 pt-6 md:p-8">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Governance
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight">Compliance</h1>
+            <p className="text-sm text-muted-foreground">
+              Framework coverage and gap analysis per engagement.
+            </p>
+          </div>
+        </div>
 
-        <div className="mt-4 flex items-center gap-3">
-          <label className="text-sm font-medium" htmlFor="engagement">Engagement</label>
+        <div className="mb-4 max-w-md">
+          <label
+            htmlFor="engagement"
+            className="mb-1 block text-sm text-muted-foreground"
+          >
+            Engagement
+          </label>
           <select
             id="engagement"
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             value={engagementId}
             onChange={(e) => setEngagementId(e.target.value)}
+            disabled={loading || engagements.length === 0}
           >
-            {engagements.map((e) => (
-              <option key={e.id} value={e.id}>{e.name}</option>
-            ))}
+            {engagements.length === 0 ? (
+              <option value="">{loading ? "Loading…" : "No engagements"}</option>
+            ) : (
+              engagements.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
+              ))
+            )}
           </select>
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mb-8 grid gap-4 md:grid-cols-3">
           <Card>
-            <CardHeader><CardTitle className="text-base">Frameworks</CardTitle></CardHeader>
-            <CardContent className="text-sm">{frameworks.length}</CardContent>
+            <CardHeader>
+              <CardTitle className="text-base">Frameworks</CardTitle>
+            </CardHeader>
+            <CardContent className="text-2xl font-semibold tracking-tight">
+              {frameworks.length}
+            </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="text-base">Avg coverage</CardTitle></CardHeader>
-            <CardContent className="text-sm">{Math.round(totalCoverage * 100)}%</CardContent>
+            <CardHeader>
+              <CardTitle className="text-base">Avg coverage</CardTitle>
+            </CardHeader>
+            <CardContent className="text-2xl font-semibold tracking-tight">
+              {Math.round(totalCoverage * 100)}%
+            </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="text-base">Open findings</CardTitle></CardHeader>
-            <CardContent className="text-sm">
+            <CardHeader>
+              <CardTitle className="text-base">Open findings</CardTitle>
+            </CardHeader>
+            <CardContent className="text-2xl font-semibold tracking-tight">
               {Object.values(scores).reduce((a, s) => a + s.open_findings, 0)}
             </CardContent>
           </Card>
         </div>
 
         {loading ? (
-          <p className="mt-6 text-sm text-muted-foreground">Loading…</p>
+          <div className="rounded-xl border border-border bg-card p-8 text-sm text-muted-foreground">
+            Loading…
+          </div>
         ) : (
-          <div className="mt-6 space-y-4">
+          <div className="space-y-4">
             {frameworks.map((fw) => {
               const score = scores[fw.id];
               if (!score) return null;
@@ -131,7 +162,8 @@ function CompliancePageInner() {
                     <div>
                       <CardTitle className="text-base">{fw.name}</CardTitle>
                       <p className="text-xs text-muted-foreground">
-                        {fw.version ?? ""} · {score.covered_controls}/{score.total_controls} controls covered
+                        {fw.version ?? ""} · {score.covered_controls}/
+                        {score.total_controls} controls covered
                       </p>
                     </div>
                     <Badge variant="outline">{Math.round(score.coverage * 100)}%</Badge>
@@ -155,7 +187,9 @@ function CompliancePageInner() {
                             </li>
                           ))}
                           {score.gaps.length > 10 && (
-                            <li className="text-muted-foreground">…and {score.gaps.length - 10} more</li>
+                            <li className="text-muted-foreground">
+                              …and {score.gaps.length - 10} more
+                            </li>
                           )}
                         </ul>
                       </details>
