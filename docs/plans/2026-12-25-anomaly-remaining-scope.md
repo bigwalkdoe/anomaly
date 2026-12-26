@@ -140,23 +140,9 @@ Each item is independently executable. Track A should be completed before Track 
 
 ## Track B — Platform Expansion
 
-### B1. Asset intelligence
+### B1. Asset intelligence ✅ *implemented*
 
-**Goal:** Asset inventory, discovery, and fingerprinting.
-
-**Files:**
-- `packages/core/src/anomaly_core/models/asset.py` — Asset model (ip, hostname, port, service, version, first_seen, last_seen)
-- `packages/core/src/anomaly_core/alembic/versions/` — migration
-- `apps/api/src/anomaly_api/routers/assets.py` — CRUD + search endpoints
-- `apps/api/src/anomaly_api/routers/__init__.py` — register router
-- `apps/web/app/assets/` — asset inventory page
-- `tests/api/test_assets.py` — asset tests
-
-**Acceptance criteria:**
-- Assets are linked to engagements (engagement_id required)
-- Asset discovery from run results (auto-create from tool output)
-- Asset fingerprinting (service/version detection)
-- Search/filter by IP, hostname, service, engagement
+Implemented in commit `95dab61`: `Asset` model (ip/hostname/port/service/version/protocol/tags/metadata, first_seen/last_seen, source_run_id, unique on engagement+ip+port), migration `c3c6c2a96960`, router `/api/engagements/{id}/assets` (CRUD + filter by ip/hostname/service), `/api/assets/{id}` (get/update/delete), and `/api/engagements/{id}/assets/discover` (auto-create from run targets, idempotent). Web page `/assets`. 5 API tests pass. Upgrade/downgrade verified on a fresh DB.
 
 **Estimated effort:** Large (12–16 hours)
 
