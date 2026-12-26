@@ -7,6 +7,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { apiJson } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { AlertCircle, List, Play, Plus, Trash2 } from "@/components/ui/icons";
 
 interface Engagement { id: string; name: string }
@@ -104,14 +105,16 @@ export default function PlaybooksPage() {
             <div className="rounded-xl border border-border bg-card p-8 text-sm text-muted-foreground">Loading…</div>
           ) : playbooks.length === 0 ? (
             <div className="rounded-xl border border-border bg-card p-8">
-              <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 py-12 text-center">
-                <List className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">No playbooks</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">Create a playbook for the selected engagement.</p>
-                </div>
-                <Button asChild size="sm" className="mt-2"><Link href="/playbooks/new">Create playbook</Link></Button>
-              </div>
+              <EmptyState
+                icon={<List aria-hidden="true" />}
+                title="No playbooks"
+                description="Create a playbook for the selected engagement."
+                action={
+                  <Button asChild size="sm">
+                    <Link href="/playbooks/new">Create playbook</Link>
+                  </Button>
+                }
+              />
             </div>
           ) : (
             <div className="grid gap-4">

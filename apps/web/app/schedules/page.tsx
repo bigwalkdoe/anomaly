@@ -7,6 +7,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { apiJson } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AlertCircle, Clock, Plus, Trash2 } from "@/components/ui/icons";
 
@@ -105,14 +106,16 @@ export default function SchedulesPage() {
               <div className="p-8 text-sm text-muted-foreground">Loading…</div>
             ) : schedules.length === 0 ? (
               <div className="p-8">
-                <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 py-12 text-center">
-                  <Clock className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground">No schedules</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">Create a cron schedule for the selected engagement.</p>
-                  </div>
-                  <Button asChild size="sm" className="mt-2"><Link href="/schedules/new">Create schedule</Link></Button>
-                </div>
+                <EmptyState
+                  icon={<Clock aria-hidden="true" />}
+                  title="No schedules"
+                  description="Create a cron schedule for the selected engagement."
+                  action={
+                    <Button asChild size="sm">
+                      <Link href="/schedules/new">Create schedule</Link>
+                    </Button>
+                  }
+                />
               </div>
             ) : (
               <Table>

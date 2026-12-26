@@ -245,12 +245,4 @@ export function TopNav({ user }: { user?: { name?: string; email?: string } }) {
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <TopNav />
-      <Sidebar />
-      <main className="md:ml-64">{children}</main>
-    </div>
-  );
-}
+

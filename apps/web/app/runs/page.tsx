@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { apiJson } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -147,18 +148,16 @@ export default function RunsPage() {
               </Table>
             ) : (
               <div className="p-8">
-                <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 py-12 text-center">
-                  <Play className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground">No runs</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Start a tool run from an engagement to see results here.
-                    </p>
-                  </div>
-                  <Button asChild size="sm" className="mt-2">
-                    <Link href="/engagements/new">Create engagement</Link>
-                  </Button>
-                </div>
+                <EmptyState
+                  icon={<Play aria-hidden="true" />}
+                  title="No runs"
+                  description="Start a tool run from an engagement to see results here."
+                  action={
+                    <Button asChild size="sm">
+                      <Link href="/engagements/new">Create engagement</Link>
+                    </Button>
+                  }
+                />
               </div>
             )}
           </div>

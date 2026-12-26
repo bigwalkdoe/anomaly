@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { apiJson } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -143,22 +144,22 @@ export default function EngagementsPage() {
               </div>
             ) : filteredEngagements.length === 0 ? (
               <div className="p-8">
-                <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 py-12 text-center">
-                  <AlertCircle className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground">No engagements found</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {search
-                        ? "No engagements match your search."
-                        : "Create an engagement to define scope and start work."}
-                    </p>
-                  </div>
-                  {!search ? (
-                    <Button asChild size="sm" className="mt-2">
-                      <Link href="/engagements/new">Create engagement</Link>
-                    </Button>
-                  ) : null}
-                </div>
+                <EmptyState
+                  icon={<AlertCircle aria-hidden="true" />}
+                  title="No engagements found"
+                  description={
+                    search
+                      ? "No engagements match your search."
+                      : "Create an engagement to define scope and start work."
+                  }
+                  action={
+                    !search ? (
+                      <Button asChild size="sm">
+                        <Link href="/engagements/new">Create engagement</Link>
+                      </Button>
+                    ) : undefined
+                  }
+                />
               </div>
             ) : (
               <Table>

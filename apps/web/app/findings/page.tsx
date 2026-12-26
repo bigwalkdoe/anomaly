@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { apiJson } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -140,26 +141,23 @@ export default function FindingsPage() {
               </div>
             ) : findings.length === 0 ? (
               <div className="p-8">
-                <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 py-12 text-center">
-                  <AlertCircle className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground">No findings</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Start a run to generate findings for review.
-                    </p>
-                  </div>
-                  <Button asChild size="sm" className="mt-2">
-                    <Link href="/runs">Start a run</Link>
-                  </Button>
-                </div>
+                <EmptyState
+                  icon={<AlertCircle aria-hidden="true" />}
+                  title="No findings"
+                  description="Start a run to generate findings for review."
+                  action={
+                    <Button asChild size="sm">
+                      <Link href="/runs">Start a run</Link>
+                    </Button>
+                  }
+                />
               </div>
             ) : hasSearchNoResults ? (
               <div className="p-8">
-                <div className="rounded-lg border border-dashed border-border bg-muted/20 py-10 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    No findings match “{search}”.
-                  </p>
-                </div>
+                <EmptyState
+                  title="No findings match your search"
+                  description={`No findings match “${search}”.`}
+                />
               </div>
             ) : (
               <Table>
