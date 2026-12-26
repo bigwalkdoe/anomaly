@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .ai_session import AISession, AISuggestion, SessionStatus, SuggestionStatus
 from .approval import Approval, ApprovalStatus
 from .asset import Asset
 from .audit import AuditLog
@@ -97,6 +98,10 @@ __all__ = [
     "MFASecret",
     "LoginAttempt",
     "Workflow",
+    "AISession",
+    "AISuggestion",
+    "SessionStatus",
+    "SuggestionStatus",
     "WorkflowRun",
     "WorkflowRunStatus",
     "WorkflowStatus",

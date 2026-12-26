@@ -199,9 +199,9 @@ Implemented in commit below: `Workflow`/`WorkflowStep`/`WorkflowRun` models (`pa
 
 ---
 
-### B5. Richer AI governance
+### B5. Richer AI governance ✅ *implemented*
 
-**Goal:** AI sessions, metering, policy-gated actions.
+Implemented: `AISession` (per engagement/user, token metering: prompt/completion/total, cost_usd_cents, request_count, idempotency) and `AISuggestion` (tool/reason/params/priority/risk_level/status pending_approval|accepted|rejected, decided_by/at/note) in `models/ai_session.py`, migration `27dcf3f345e0`. Router `/api/ai/sessions` (create/get/list), `/sessions/{id}/suggest` (runs suggest_tools, meters usage, persists suggestions; low/medium auto-accept, high/critical → pending_approval), and `/sessions/{id}/suggestions/{sid}/decide` (accept/reject; admin 403 required for high/critical). 5 API tests pass. *(External provider execution unchanged; metering records reported usage.)*
 
 **Files:**
 - `packages/ai/src/anomaly_ai/` — session management, token metering
