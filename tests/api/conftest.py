@@ -42,6 +42,7 @@ async def reset_db():
             "scopes",
             "engagement_members",
             "engagements",
+            "assets",
             "users",
             "role_permissions",
             "user_roles",

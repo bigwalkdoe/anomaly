@@ -20,6 +20,7 @@ from anomaly_api.middleware import (
 from anomaly_api.routers import (
     ai,
     api_keys,
+    assets,
     audit,
     auth,
     compliance,
@@ -196,5 +197,6 @@ app.include_router(reports.router)
 app.include_router(vulnerabilities.router)
 app.include_router(compliance.router)
 app.include_router(incidents.router)
+app.include_router(assets.router)
 app.include_router(ai.router)
 app.include_router(v1_slice.router)

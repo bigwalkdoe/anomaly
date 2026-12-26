@@ -23,6 +23,7 @@ export {
   LogOut,
   Menu,
   Play,
+  Server,
   Plus,
   Settings,
   Shield,

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from .approval import Approval, ApprovalStatus
+from .asset import Asset
 from .audit import AuditLog
 from .compliance import ComplianceFramework, Control, FindingControlMapping
 from .cron_schedule import CronSchedule
@@ -75,6 +76,7 @@ __all__ = [
     "RunStatus",
     "AuditLog",
     "Approval",
+    "Asset",
     "ApprovalStatus",
     "Playbook",
     "PlaybookStep",
