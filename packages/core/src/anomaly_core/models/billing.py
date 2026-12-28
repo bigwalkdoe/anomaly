@@ -85,7 +85,12 @@ class Subscription(Base):
     )
 
     organization: Mapped[Organization] = relationship("Organization", lazy="selectin")
-    plan: Mapped[Plan] = relationship("Plan", lazy="selectin")
+    plan: Mapped[Plan] = relationship(
+        "Plan",
+        primaryjoin="foreign(Subscription.plan_code) == Plan.code",
+        lazy="selectin",
+        viewonly=True,
+    )
 
 
 class UsageRecord(Base):
