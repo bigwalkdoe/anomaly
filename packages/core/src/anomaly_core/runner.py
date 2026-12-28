@@ -96,9 +96,7 @@ class FakeRunner:
         return self.result
 
 
-def cap_artifacts(
-    artifacts: list[str], max_artifacts: int = MAX_ARTIFACTS_PER_RUN
-) -> list[str]:
+def cap_artifacts(artifacts: list[str], max_artifacts: int = MAX_ARTIFACTS_PER_RUN) -> list[str]:
     """Enforce the per-run artifact quota."""
     limit = max(0, int(max_artifacts))
     return list(artifacts)[:limit]
@@ -194,9 +192,7 @@ class DockerRunner:
             try:
                 container = self.client.containers.run(detach=True, **args)
                 try:
-                    wait_result = _wait_for_container(
-                        container, spec.timeout_s, spec.cancel_event
-                    )
+                    wait_result = _wait_for_container(container, spec.timeout_s, spec.cancel_event)
                 except _RunCancelled:
                     with contextlib.suppress(Exception):
                         container.kill()

@@ -155,9 +155,7 @@ class _FakeMinioClient:
         return self.last_obj
 
 
-async def _seed_upload_evidence(
-    db_session, *, stored_bytes: bytes, email_suffix: str
-):
+async def _seed_upload_evidence(db_session, *, stored_bytes: bytes, email_suffix: str):
     admin = await _seed_admin(db_session, email=f"objstore-{email_suffix}@example.com")
     eng = Engagement(
         name=f"Object Store Eng {email_suffix}",
@@ -166,9 +164,7 @@ async def _seed_upload_evidence(
     )
     db_session.add(eng)
     await db_session.flush()
-    db_session.add(
-        EngagementMember(engagement_id=eng.id, user_id=admin.id, role=RoleName.admin)
-    )
+    db_session.add(EngagementMember(engagement_id=eng.id, user_id=admin.id, role=RoleName.admin))
     sha = hashlib.sha256(stored_bytes).hexdigest()
     ev = Evidence(
         engagement_id=eng.id,
@@ -189,13 +185,9 @@ async def _seed_upload_evidence(
 
 
 @pytest.mark.asyncio
-async def test_evidence_integrity_verifies_object_store_checksum(
-    client, db_session, monkeypatch
-):
+async def test_evidence_integrity_verifies_object_store_checksum(client, db_session, monkeypatch):
     stored = b"stored evidence bytes"
-    admin, ev = await _seed_upload_evidence(
-        db_session, stored_bytes=stored, email_suffix="match"
-    )
+    admin, ev = await _seed_upload_evidence(db_session, stored_bytes=stored, email_suffix="match")
     fake = _FakeMinioClient(stored, "anomaly-evidence", "match.bin")
     monkeypatch.setattr("anomaly_api.routers.upload.get_minio_client", lambda: fake)
 
@@ -216,9 +208,7 @@ async def test_evidence_integrity_verifies_object_store_checksum(
 
 
 @pytest.mark.asyncio
-async def test_evidence_integrity_detects_object_store_tampering(
-    client, db_session, monkeypatch
-):
+async def test_evidence_integrity_detects_object_store_tampering(client, db_session, monkeypatch):
     stored = b"original evidence bytes"
     admin, ev = await _seed_upload_evidence(
         db_session, stored_bytes=stored, email_suffix="tampered"

@@ -14,10 +14,9 @@ from anomaly_core.models import (
     RoleName,
     Subscription,
     SubscriptionStatus,
-    UsageRecord,
     User,
 )
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -57,19 +56,19 @@ class UsageItem(BaseModel):
 async def _require_org_access(db: DbSession, user: User, organization_id: UUID) -> None:
     if any(r.name == RoleName.admin for r in (user.roles or [])):
         return
-    member = (
-        await db.scalar(
-            select(Membership).where(
-                Membership.user_id == user.id,
-                Membership.organization_id == organization_id,
-            )
+    member = await db.scalar(
+        select(Membership).where(
+            Membership.user_id == user.id,
+            Membership.organization_id == organization_id,
         )
     )
     if member is None:
         raise HTTPException(status_code=403, detail="Not a member of this organization")
 
 
-async def _subscription_with_plan(db: DbSession, organization_id: UUID) -> tuple[Subscription, Plan]:
+async def _subscription_with_plan(
+    db: DbSession, organization_id: UUID
+) -> tuple[Subscription, Plan]:
     sub, plan = await get_or_create_subscription(db, organization_id)
     return sub, plan
 
@@ -98,7 +97,7 @@ async def list_plans(user: CurrentUser, db: DbSession):
 async def get_subscription(
     user: CurrentUser,
     db: DbSession,
-    organization_id: UUID = Query(...),
+    organization_id: UUID = Query(...),  # noqa: B008
 ):
     await _require_org_access(db, user, organization_id)
     sub, plan = await _subscription_with_plan(db, organization_id)
@@ -117,7 +116,9 @@ async def get_subscription(
     )
 
 
-@router.post("/subscription", response_model=SubscriptionResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/subscription", response_model=SubscriptionResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_or_upgrade_subscription(
     payload: SubscriptionCreate,
     user: CurrentUser,
@@ -151,7 +152,7 @@ async def create_or_upgrade_subscription(
 async def cancel_subscription(
     user: CurrentUser,
     db: DbSession,
-    organization_id: UUID = Query(...),
+    organization_id: UUID = Query(...),  # noqa: B008
 ):
     await _require_org_access(db, user, organization_id)
     sub = (
@@ -170,7 +171,7 @@ async def cancel_subscription(
 async def get_usage(
     user: CurrentUser,
     db: DbSession,
-    organization_id: UUID = Query(...),
+    organization_id: UUID = Query(...),  # noqa: B008
 ):
     await _require_org_access(db, user, organization_id)
     _, plan = await get_or_create_subscription(db, organization_id)

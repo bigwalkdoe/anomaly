@@ -537,9 +537,7 @@ async def _generate_report_for_engagement(
     context = {**context, "report_sha256": report_sha}
 
     fmt = (
-        ReportFormat(format)
-        if format in ReportFormat._value2member_map_
-        else ReportFormat.markdown
+        ReportFormat(format) if format in ReportFormat._value2member_map_ else ReportFormat.markdown
     )
     max_version = await db.scalar(
         select(func.max(Report.version)).where(Report.engagement_id == engagement_id)

@@ -67,9 +67,7 @@ def test_decision_metadata_for_allowed_includes_source_and_scope_context():
 
 
 def test_evaluated_decision_preserves_requested_target_order():
-    decision = evaluate_assessment_request(
-        _approved_engagement(), ["evil.test", "allowed.test"]
-    )
+    decision = evaluate_assessment_request(_approved_engagement(), ["evil.test", "allowed.test"])
 
     metadata = decision.to_metadata()
 

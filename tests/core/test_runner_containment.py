@@ -212,9 +212,7 @@ async def test_executor_applies_richer_tool_profile_to_run_spec(db_session):
 @pytest.mark.asyncio
 async def test_executor_passes_egress_allowlist_and_artifact_quota(db_session, monkeypatch):
     monkeypatch.setenv("ANOMALY_RUNNER_NETWORK", "anomaly-net")
-    monkeypatch.setenv(
-        "ANOMALY_RUNNER_EGRESS_ALLOWLIST", "pypi.org:443, github.com:443"
-    )
+    monkeypatch.setenv("ANOMALY_RUNNER_EGRESS_ALLOWLIST", "pypi.org:443, github.com:443")
     run = await _setup_run(db_session, tool="nmap")
     runner = FakeRunner(result=RunResult(exit_code=0, stdout="ok"))
 

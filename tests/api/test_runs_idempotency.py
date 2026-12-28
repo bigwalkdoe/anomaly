@@ -125,12 +125,8 @@ async def test_blank_and_oversized_idempotency_keys_are_rejected(client, db_sess
 async def test_idempotency_key_is_scoped_to_engagement_and_user(client, db_session):
     pt, eng = await _seed_engagement(db_session, "legacy-scope@example.com")
     pt2, eng2 = await _seed_engagement(db_session, "legacy-scope-2@example.com")
-    db_session.add(
-        EngagementMember(engagement_id=eng2.id, user_id=pt.id, role=RoleName.pentester)
-    )
-    db_session.add(
-        EngagementMember(engagement_id=eng.id, user_id=pt2.id, role=RoleName.pentester)
-    )
+    db_session.add(EngagementMember(engagement_id=eng2.id, user_id=pt.id, role=RoleName.pentester))
+    db_session.add(EngagementMember(engagement_id=eng.id, user_id=pt2.id, role=RoleName.pentester))
     await db_session.commit()
     body = {"tool": "stub", "targets": ["allowed.test"]}
 
@@ -181,9 +177,7 @@ async def test_duplicate_race_reuses_existing_run(client, db_session, monkeypatc
         headers=headers,
         json={"tool": "stub", "targets": ["allowed.test"]},
     )
-    existing = await db_session.scalar(
-        select(Run).where(Run.idempotency_key_hash == key_hash)
-    )
+    existing = await db_session.scalar(select(Run).where(Run.idempotency_key_hash == key_hash))
     real_find = anomaly_api.assessment.find_idempotent_run
     calls = 0
 
@@ -228,9 +222,7 @@ async def test_legacy_race_replay_does_not_reexecute_inline(client, db_session, 
         headers=headers,
         json={"tool": "stub", "targets": ["allowed.test"]},
     )
-    existing = await db_session.scalar(
-        select(Run).where(Run.idempotency_key_hash == key_hash)
-    )
+    existing = await db_session.scalar(select(Run).where(Run.idempotency_key_hash == key_hash))
     real_find = anomaly_api.assessment.find_idempotent_run
     calls = 0
 

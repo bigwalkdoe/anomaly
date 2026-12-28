@@ -46,7 +46,5 @@ def test_cors_default_is_not_wildcard():
 
 
 def test_cors_explicit_origins_preserved():
-    allow_origins = _allow_origins_for(
-        "https://app.example.com,https://admin.example.com"
-    )
+    allow_origins = _allow_origins_for("https://app.example.com,https://admin.example.com")
     assert allow_origins == ["https://app.example.com", "https://admin.example.com"]

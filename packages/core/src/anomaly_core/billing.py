@@ -141,9 +141,7 @@ async def record_usage(
         )
     ).first()
     if rec is None:
-        rec = UsageRecord(
-            organization_id=organization_id, metric=metric, period=period, quantity=0
-        )
+        rec = UsageRecord(organization_id=organization_id, metric=metric, period=period, quantity=0)
         db.add(rec)
         await db.flush()
     rec.quantity += int(quantity)

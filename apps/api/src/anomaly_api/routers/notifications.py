@@ -33,9 +33,7 @@ async def broadcast_notification(
     from anomaly_api.routers.ws import notification_manager
 
     org_rows = (
-        await db.scalars(
-            select(Membership.organization_id).where(Membership.user_id == user.id)
-        )
+        await db.scalars(select(Membership.organization_id).where(Membership.user_id == user.id))
     ).all()
     org_ids = [oid for oid in org_rows if oid is not None]
 

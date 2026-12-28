@@ -113,9 +113,7 @@ async def test_manual_findings_with_same_content_share_fingerprint(client, db_se
         assert resp.status_code == 201
 
     fingerprints = (
-        await db_session.scalars(
-            select(Finding.fingerprint).where(Finding.engagement_id == eng.id)
-        )
+        await db_session.scalars(select(Finding.fingerprint).where(Finding.engagement_id == eng.id))
     ).all()
     assert len(fingerprints) == 2
     assert fingerprints[0] == fingerprints[1]

@@ -66,9 +66,7 @@ class Run(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    idempotency_key_hash: Mapped[str | None] = mapped_column(
-        String(64), nullable=True, index=True
-    )
+    idempotency_key_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     tool: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     target_ids: Mapped[list[Any]] = mapped_column(JSON, default=list, nullable=False)
     params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)

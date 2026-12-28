@@ -28,9 +28,7 @@ async def list_audit(
         if engagement is None:
             raise HTTPException(status_code=404, detail="Engagement not found")
         # Keep inaccessible/cross-tenant engagements indistinguishable from missing ones.
-        if not await engagement_accessible(
-            db, user, engagement, min_role=RoleName.client_viewer
-        ):
+        if not await engagement_accessible(db, user, engagement, min_role=RoleName.client_viewer):
             raise HTTPException(status_code=404, detail="Engagement not found")
         # Audit metadata can contain sensitive execution details; match the pentester-level
         # boundary used by engagement run reads instead of allowing every client viewer.

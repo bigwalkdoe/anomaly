@@ -58,9 +58,7 @@ async def create_tag(payload: dict, user: CurrentUser, db: DbSession):
     name = str(payload.get("name") or "").strip()
     if not name:
         raise HTTPException(status_code=400, detail="name is required")
-    existing = await db.scalar(
-        select(Tag).where(Tag.organization_id == org_id, Tag.name == name)
-    )
+    existing = await db.scalar(select(Tag).where(Tag.organization_id == org_id, Tag.name == name))
     if existing is not None:
         raise HTTPException(status_code=409, detail="Tag already exists")
 

@@ -173,9 +173,7 @@ async def test_dispatch_out_of_scope_denial_records_scope_context(db_session):
 
     assert results[0].status == "skipped"
     audit = await db_session.scalar(
-        select(AuditLog).where(
-            AuditLog.engagement_id == eng.id, AuditLog.action == "policy.denied"
-        )
+        select(AuditLog).where(AuditLog.engagement_id == eng.id, AuditLog.action == "policy.denied")
     )
     assert audit is not None
     assert audit.metadata["allowed"] is False

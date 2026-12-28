@@ -68,9 +68,7 @@ def upgrade() -> None:
     if _has_column(bind, "organizations", "status") and not _has_index(
         bind, "organizations", op.f("ix_organizations_status")
     ):
-        op.create_index(
-            op.f("ix_organizations_status"), "organizations", ["status"], unique=False
-        )
+        op.create_index(op.f("ix_organizations_status"), "organizations", ["status"], unique=False)
 
     if not _has_table(bind, "organization_members"):
         op.create_table(

@@ -44,7 +44,9 @@ class Plan(Base):
     billing_period: Mapped[BillingPeriod] = mapped_column(
         default=BillingPeriod.monthly, nullable=False
     )
-    max_engagements: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # 0 = unlimited
+    max_engagements: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0
+    )  # 0 = unlimited
     max_runs: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     max_ai_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     features: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
@@ -53,11 +55,11 @@ class Plan(Base):
 class Subscription(Base):
     __tablename__ = "subscriptions"
 
-    __table_args__ = (
-        UniqueConstraint("organization_id", name="uq_subscription_organization"),
-    )
+    __table_args__ = (UniqueConstraint("organization_id", name="uq_subscription_organization"),)
 
-    id: Mapped[uuid.UUID] = mapped_column(SAUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        SAUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
     organization_id: Mapped[uuid.UUID] = mapped_column(
         SAUUID(as_uuid=True),
         ForeignKey("organizations.id", ondelete="CASCADE"),
@@ -69,7 +71,9 @@ class Subscription(Base):
         default=SubscriptionStatus.trial, nullable=False
     )
     trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
@@ -80,8 +84,8 @@ class Subscription(Base):
         nullable=False,
     )
 
-    organization: Mapped["Organization"] = relationship("Organization", lazy="selectin")
-    plan: Mapped["Plan"] = relationship("Plan", lazy="selectin")
+    organization: Mapped[Organization] = relationship("Organization", lazy="selectin")
+    plan: Mapped[Plan] = relationship("Plan", lazy="selectin")
 
 
 class UsageRecord(Base):
@@ -91,11 +95,15 @@ class UsageRecord(Base):
         UniqueConstraint("organization_id", "metric", "period", name="uq_usage_org_metric_period"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(SAUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(
+        SAUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
     organization_id: Mapped[uuid.UUID] = mapped_column(
         SAUUID(as_uuid=True), nullable=False, index=True
     )
-    metric: Mapped[str] = mapped_column(String(64), nullable=False, index=True)  # engagements|runs|ai_tokens
+    metric: Mapped[str] = mapped_column(
+        String(64), nullable=False, index=True
+    )  # engagements|runs|ai_tokens
     quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     period: Mapped[str] = mapped_column(String(16), nullable=False)  # YYYY-MM
     created_at: Mapped[datetime] = mapped_column(

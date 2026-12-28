@@ -372,9 +372,7 @@ async def test_client_viewer_cannot_manage_playbooks_or_schedules(client, db_ses
     # Read/list allowed for engagement-scoped resources where viewer access is permitted.
     resp = await client.get(f"/api/engagements/{eng.id}/playbooks", headers=headers)
     assert resp.status_code == 200
-    resp = await client.get(
-        f"/api/engagements/{eng.id}/playbooks/{playbook.id}", headers=headers
-    )
+    resp = await client.get(f"/api/engagements/{eng.id}/playbooks/{playbook.id}", headers=headers)
     assert resp.status_code == 200
     resp = await client.get(f"/api/engagements/{eng.id}/schedules", headers=headers)
     assert resp.status_code == 200
@@ -613,9 +611,7 @@ async def test_upload_requires_pentester_and_hides_cross_tenant(client, db_sessi
     }
     files = {"file": ("evidence.txt", b"hello", "text/plain")}
 
-    r = await client.post(
-        f"/api/upload/engagements/{eng.id}", headers=viewer_headers, files=files
-    )
+    r = await client.post(f"/api/upload/engagements/{eng.id}", headers=viewer_headers, files=files)
     assert r.status_code == 403
 
     r = await client.post(

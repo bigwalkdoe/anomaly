@@ -204,6 +204,5 @@ async def test_purge_expired_records_deletes_old_audit_logs(db_session, monkeypa
     assert deleted["audit_logs"] == 1
     assert await db_session.scalar(select(AuditLog.id).where(AuditLog.id == old_log.id)) is None
     assert (
-        await db_session.scalar(select(AuditLog.id).where(AuditLog.id == fresh_log.id))
-        is not None
+        await db_session.scalar(select(AuditLog.id).where(AuditLog.id == fresh_log.id)) is not None
     )

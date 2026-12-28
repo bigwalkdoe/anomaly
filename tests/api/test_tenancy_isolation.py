@@ -897,9 +897,7 @@ async def test_finding_and_run_org_mismatch_is_hidden_everywhere(client, db_sess
         target_ids=[],
         params={},
     )
-    db_session.add_all(
-        [consistent_finding, mismatched_finding, consistent_run, mismatched_run]
-    )
+    db_session.add_all([consistent_finding, mismatched_finding, consistent_run, mismatched_run])
     await db_session.commit()
 
     headers = {"Authorization": f"Bearer {create_access_token(admin.id, [RoleName.admin.value])}"}
@@ -1136,9 +1134,7 @@ async def test_v1_approve_persists_approval_decision(client, db_session):
     await db_session.commit()
 
     headers = {"Authorization": f"Bearer {create_access_token(admin.id, [RoleName.admin.value])}"}
-    approved = await client.post(
-        f"/api/v1/engagements/{engagement.id}/approve", headers=headers
-    )
+    approved = await client.post(f"/api/v1/engagements/{engagement.id}/approve", headers=headers)
     assert approved.status_code == 200
 
     approval = await db_session.scalar(

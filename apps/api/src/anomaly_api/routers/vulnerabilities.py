@@ -18,9 +18,7 @@ async def summary(user: CurrentUser, db: DbSession):
         return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
 
     def _q(severity: FindingSeverity | None = None):
-        q = select(func.count(Finding.id)).where(
-            child_organization_matches_engagement_sql(Finding)
-        )
+        q = select(func.count(Finding.id)).where(child_organization_matches_engagement_sql(Finding))
         if severity is not None:
             q = q.where(Finding.severity == severity)
         if allowed is not None:

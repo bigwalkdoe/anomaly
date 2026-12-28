@@ -22,9 +22,7 @@ async def purge_expired_records(db: AsyncSession, *, now: datetime | None = None
     ev_days = int(getattr(settings, "evidence_retention_days", 0) or 0)
     if ev_days > 0:
         cutoff = now - timedelta(days=ev_days)
-        old_ids = (
-            await db.scalars(select(Evidence.id).where(Evidence.created_at < cutoff))
-        ).all()
+        old_ids = (await db.scalars(select(Evidence.id).where(Evidence.created_at < cutoff))).all()
         if old_ids:
             await db.execute(delete(Evidence).where(Evidence.id.in_(old_ids)))
             deleted["evidence"] = len(old_ids)
@@ -32,9 +30,7 @@ async def purge_expired_records(db: AsyncSession, *, now: datetime | None = None
     rep_days = int(getattr(settings, "report_retention_days", 0) or 0)
     if rep_days > 0:
         cutoff = now - timedelta(days=rep_days)
-        old_ids = (
-            await db.scalars(select(Report.id).where(Report.created_at < cutoff))
-        ).all()
+        old_ids = (await db.scalars(select(Report.id).where(Report.created_at < cutoff))).all()
         if old_ids:
             await db.execute(delete(Report).where(Report.id.in_(old_ids)))
             deleted["reports"] = len(old_ids)
@@ -42,9 +38,7 @@ async def purge_expired_records(db: AsyncSession, *, now: datetime | None = None
     audit_days = int(getattr(settings, "audit_log_retention_days", 0) or 0)
     if audit_days > 0:
         cutoff = now - timedelta(days=audit_days)
-        old_ids = (
-            await db.scalars(select(AuditLog.id).where(AuditLog.created_at < cutoff))
-        ).all()
+        old_ids = (await db.scalars(select(AuditLog.id).where(AuditLog.created_at < cutoff))).all()
         if old_ids:
             await db.execute(delete(AuditLog).where(AuditLog.id.in_(old_ids)))
             deleted["audit_logs"] = len(old_ids)

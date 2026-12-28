@@ -54,9 +54,7 @@ async def test_out_of_scope_assessment_denied_and_audited_without_evidence(
     )
     db_session.add(eng)
     await db_session.flush()
-    db_session.add(
-        EngagementMember(engagement_id=eng.id, user_id=pt.id, role=RoleName.pentester)
-    )
+    db_session.add(EngagementMember(engagement_id=eng.id, user_id=pt.id, role=RoleName.pentester))
     scope = Scope(engagement_id=eng.id)
     db_session.add(scope)
     await db_session.flush()
@@ -97,7 +95,5 @@ async def test_out_of_scope_assessment_denied_and_audited_without_evidence(
     assert audit.metadata["out_of_scope"] == ["evil.outside.test"]
     assert audit.metadata["source"] == "api.legacy"
     # No evidence must be created for a denied run.
-    evidence = await db_session.scalar(
-        select(Evidence).where(Evidence.engagement_id == eng.id)
-    )
+    evidence = await db_session.scalar(select(Evidence).where(Evidence.engagement_id == eng.id))
     assert evidence is None, "no evidence must be created for a denied run"

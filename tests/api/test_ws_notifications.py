@@ -350,9 +350,7 @@ async def test_run_websocket_connects_for_authorized_user(db_session):
 
 @pytest.mark.asyncio
 async def test_run_status_returns_403_for_client_viewer_member(client, db_session):
-    pentester_role = await db_session.scalar(
-        select(Role).where(Role.name == RoleName.pentester)
-    )
+    pentester_role = await db_session.scalar(select(Role).where(Role.name == RoleName.pentester))
     if pentester_role is None:
         pentester_role = Role(name=RoleName.pentester, description="pentester")
         db_session.add(pentester_role)

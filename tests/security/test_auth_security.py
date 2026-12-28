@@ -35,9 +35,7 @@ async def test_malformed_jwt_rejected(client):
 @pytest.mark.asyncio
 async def test_missing_bearer_prefix_rejected(client):
     """Authorization header without Bearer prefix should be rejected."""
-    response = await client.get(
-        "/api/engagements", headers={"Authorization": "some-raw-token"}
-    )
+    response = await client.get("/api/engagements", headers={"Authorization": "some-raw-token"})
     assert response.status_code in (401, 403)
 
 

@@ -44,9 +44,7 @@ async def _can_access_evidence(db: DbSession, user, evidence: Evidence) -> bool:
     return await engagement_accessible(db, user, engagement)
 
 
-def _verify_object_store(
-    evidence: Evidence, recorded: str | None
-) -> tuple[str | None, str, str]:
+def _verify_object_store(evidence: Evidence, recorded: str | None) -> tuple[str | None, str, str]:
     """Verify evidence bytes stored in MinIO against the recorded SHA-256.
 
     Only object-store-backed evidence (upload metadata with bucket/object_name) is

@@ -162,9 +162,7 @@ async def test_out_of_scope_assessment_denial_records_scope_context(client, db_s
 
     assert response.status_code == 403
     log = await db_session.scalar(
-        select(AuditLog).where(
-            AuditLog.engagement_id == eng.id, AuditLog.action == "policy.denied"
-        )
+        select(AuditLog).where(AuditLog.engagement_id == eng.id, AuditLog.action == "policy.denied")
     )
     assert log is not None
     assert log.metadata["allowed"] is False
@@ -193,9 +191,7 @@ async def test_unapproved_assessment_denial_records_status(client, db_session):
 
     assert response.status_code == 403
     log = await db_session.scalar(
-        select(AuditLog).where(
-            AuditLog.engagement_id == eng.id, AuditLog.action == "policy.denied"
-        )
+        select(AuditLog).where(AuditLog.engagement_id == eng.id, AuditLog.action == "policy.denied")
     )
     assert log is not None
     assert log.metadata["allowed"] is False

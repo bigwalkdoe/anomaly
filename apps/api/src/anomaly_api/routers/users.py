@@ -15,9 +15,7 @@ async def list_users(user: CurrentUser, db: DbSession):
     if not has_role(user, RoleName.admin):
         raise HTTPException(status_code=403, detail="Forbidden")
     org_rows = (
-        await db.scalars(
-            select(Membership.organization_id).where(Membership.user_id == user.id)
-        )
+        await db.scalars(select(Membership.organization_id).where(Membership.user_id == user.id))
     ).all()
     org_ids = [oid for oid in org_rows if oid is not None]
     if org_ids:

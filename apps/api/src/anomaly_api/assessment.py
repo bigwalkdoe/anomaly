@@ -114,9 +114,7 @@ async def enforce_assessment_policy(
     decision = evaluate_assessment_request(
         engagement, targets, scope_engagement=scope_engagement or engagement
     )
-    await record_assessment_policy_decision(
-        db, user, engagement, decision, source=source
-    )
+    await record_assessment_policy_decision(db, user, engagement, decision, source=source)
     if decision.allowed:
         return decision
     detail = (

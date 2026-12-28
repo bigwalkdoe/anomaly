@@ -210,9 +210,7 @@ async def dispatch_due_schedules(
             targets = [str(t) for t in (schedule.targets or []) if str(t)]
             params = dict(schedule.params or {})
 
-            decision = evaluate_assessment_request(
-                engagement, targets, scope_engagement=engagement
-            )
+            decision = evaluate_assessment_request(engagement, targets, scope_engagement=engagement)
             if not decision.allowed:
                 await AuditService.log(
                     actor_id=actor.id,

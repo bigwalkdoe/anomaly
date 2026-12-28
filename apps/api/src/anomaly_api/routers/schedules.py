@@ -59,9 +59,7 @@ async def list_schedules(
             params=s.params,
             is_active=s.is_active,
             next_run_at=s.next_run_at.isoformat() if s.next_run_at else None,
-            last_dispatch_at=(
-                s.last_dispatch_at.isoformat() if s.last_dispatch_at else None
-            ),
+            last_dispatch_at=(s.last_dispatch_at.isoformat() if s.last_dispatch_at else None),
             last_dispatch_status=s.last_dispatch_status,
             last_error=s.last_error,
             dispatch_count=int(s.dispatch_count or 0),

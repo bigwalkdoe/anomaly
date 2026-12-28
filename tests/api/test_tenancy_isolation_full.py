@@ -61,9 +61,7 @@ async def _org(db_session, name: str, slug: str) -> Organization:
 
 @pytest.mark.asyncio
 async def test_non_admin_engagement_listing_requires_org_membership(client, db_session):
-    pentester = await _user(
-        db_session, "list-pentester@example.com", RoleName.pentester
-    )
+    pentester = await _user(db_session, "list-pentester@example.com", RoleName.pentester)
     org_a = await _org(db_session, "List Org A", "list-org-a")
     org_b = await _org(db_session, "List Org B", "list-org-b")
     db_session.add(Membership(user_id=pentester.id, organization_id=org_a.id, role="member"))
@@ -113,12 +111,8 @@ async def test_non_admin_engagement_listing_requires_org_membership(client, db_s
 
 
 @pytest.mark.asyncio
-async def test_non_admin_without_org_membership_sees_only_unscoped_engagements(
-    client, db_session
-):
-    pentester = await _user(
-        db_session, "no-org-pentester@example.com", RoleName.pentester
-    )
+async def test_non_admin_without_org_membership_sees_only_unscoped_engagements(client, db_session):
+    pentester = await _user(db_session, "no-org-pentester@example.com", RoleName.pentester)
     org = await _org(db_session, "No Org Membership Org", "no-org-membership")
     org_eng = Engagement(
         name="Hidden Org Engagement",
@@ -198,9 +192,7 @@ async def test_api_keys_tags_uploads_and_ws_are_tenant_isolated(client, db_sessi
     listed_b = await client.get("/api/api-keys", headers=headers_b)
     assert listed_b.status_code == 200
     assert all(item["id"] != key_id for item in listed_b.json())
-    assert (
-        await client.delete(f"/api/api-keys/{key_id}", headers=headers_b)
-    ).status_code == 404
+    assert (await client.delete(f"/api/api-keys/{key_id}", headers=headers_b)).status_code == 404
     assert (
         await client.patch(f"/api/api-keys/{key_id}/revoke", headers=headers_b)
     ).status_code == 404
@@ -288,9 +280,7 @@ async def test_worker_executor_propagates_engagement_org_context(db_session):
     assert evidence.metadata["organization_id"] == str(org.id)
     assert evidence.sha256 == hashlib.sha256(b"worker output\n").hexdigest()
     audit = await db_session.scalar(
-        select(AuditLog).where(
-            AuditLog.action == "run.complete", AuditLog.resource_id == run.id
-        )
+        select(AuditLog).where(AuditLog.action == "run.complete", AuditLog.resource_id == run.id)
     )
     assert audit is not None
     assert audit.organization_id == org.id

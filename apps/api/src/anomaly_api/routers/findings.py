@@ -249,9 +249,7 @@ async def verify_finding(finding_id: UUID, user: CurrentUser, db: DbSession):
 
 @router.get("/api/engagements/{engagement_id}/findings/metrics")
 async def findings_metrics(
-    engagement: Annotated[
-        Engagement, Depends(require_engagement_access("engagement_id"))
-    ],
+    engagement: Annotated[Engagement, Depends(require_engagement_access("engagement_id"))],
     db: DbSession,
 ):
     """Vulnerability lifecycle metrics: MTTR, remediation rate, SLA compliance."""
@@ -273,9 +271,7 @@ async def findings_metrics(
     durations = [(t - f.created_at).total_seconds() / 86400 for f, t in remediated_with_times]
     mttr = round(sum(durations) / len(durations), 2) if durations else None
     within_sla = sum(
-        1
-        for f, t in remediated_with_times
-        if f.sla_due_at is not None and t <= f.sla_due_at
+        1 for f, t in remediated_with_times if f.sla_due_at is not None and t <= f.sla_due_at
     )
     return {
         "engagement_id": str(engagement.id),

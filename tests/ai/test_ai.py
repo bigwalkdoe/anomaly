@@ -205,9 +205,7 @@ async def test_suggest_tools_drops_unregistered_tools():
     result = await svc.suggest_tools("scan")
 
     assert [s["tool"] for s in result["suggestions"]] == ["nmap"]
-    assert result["rejected_suggestions"] == [
-        {"tool": "evil-tool", "reason": "unregistered_tool"}
-    ]
+    assert result["rejected_suggestions"] == [{"tool": "evil-tool", "reason": "unregistered_tool"}]
 
 
 @pytest.mark.asyncio

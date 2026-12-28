@@ -138,6 +138,7 @@ async def get_run(run_id: str, user: CurrentUser, db: DbSession):
         raise HTTPException(status_code=403, detail="Forbidden")
     return RunResponse.model_validate(run)
 
+
 @router.post(
     "/api/runs/{run_id}/cancel",
     response_model=RunResponse,

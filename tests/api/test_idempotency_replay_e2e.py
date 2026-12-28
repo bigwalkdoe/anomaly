@@ -51,9 +51,7 @@ async def test_idempotency_replay_returns_original_run_with_audit(client, db_ses
     )
     db_session.add(eng)
     await db_session.flush()
-    db_session.add(
-        EngagementMember(engagement_id=eng.id, user_id=pt.id, role=RoleName.pentester)
-    )
+    db_session.add(EngagementMember(engagement_id=eng.id, user_id=pt.id, role=RoleName.pentester))
     scope = Scope(engagement_id=eng.id)
     db_session.add(scope)
     await db_session.flush()
@@ -73,12 +71,8 @@ async def test_idempotency_replay_returns_original_run_with_audit(client, db_ses
     }
     body = {"tool": "stub", "targets": ["allowed.test"]}
 
-    first = await client.post(
-        f"/api/engagements/{eng.id}/runs", headers=headers, json=body
-    )
-    second = await client.post(
-        f"/api/engagements/{eng.id}/runs", headers=headers, json=body
-    )
+    first = await client.post(f"/api/engagements/{eng.id}/runs", headers=headers, json=body)
+    second = await client.post(f"/api/engagements/{eng.id}/runs", headers=headers, json=body)
 
     assert first.status_code == 202, first.text
     assert second.status_code == 202, second.text
@@ -86,15 +80,11 @@ async def test_idempotency_replay_returns_original_run_with_audit(client, db_ses
     assert first.json()["idempotent_replay"] is False
     assert second.json()["idempotent_replay"] is True
 
-    runs = (
-        await db_session.scalars(select(Run).where(Run.engagement_id == eng.id))
-    ).all()
+    runs = (await db_session.scalars(select(Run).where(Run.engagement_id == eng.id))).all()
     assert len(runs) == 1, "no duplicate run should be created"
 
     enqueues = (
-        await db_session.scalars(
-            select(AuditLog).where(AuditLog.action == "run.enqueue")
-        )
+        await db_session.scalars(select(AuditLog).where(AuditLog.action == "run.enqueue"))
     ).all()
     assert len(enqueues) == 1, "exactly one enqueue audit"
 

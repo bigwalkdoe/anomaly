@@ -152,9 +152,7 @@ def upgrade() -> None:
     if not _has_fk(bind, "engagements", "fk_engagements_organization_id_organizations"):
         # Normalize if an alternate FK name exists from the parallel ab12 branch.
         if _has_fk(bind, "engagements", "fk_engagements_organization_id"):
-            op.drop_constraint(
-                "fk_engagements_organization_id", "engagements", type_="foreignkey"
-            )
+            op.drop_constraint("fk_engagements_organization_id", "engagements", type_="foreignkey")
         op.create_foreign_key(
             "fk_engagements_organization_id_organizations",
             "engagements",
