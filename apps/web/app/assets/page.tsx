@@ -86,8 +86,8 @@ export default function AssetsPage() {
         <main className="md:ml-64 p-4 pt-6 md:p-8">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Inventory</p>
-              <h1 className="text-2xl font-semibold tracking-tight">Assets</h1>
+              <p className="text-xs font-medium text-muted-foreground">Inventory</p>
+              <h1 className="text-2xl font-medium tracking-tight">Assets</h1>
               <p className="text-sm text-muted-foreground">Discovered and registered assets for the selected engagement.</p>
             </div>
             <div className="flex items-center gap-2">

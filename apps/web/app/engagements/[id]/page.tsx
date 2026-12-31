@@ -269,7 +269,7 @@ function EngagementDetailContent() {
                 <SemanticBadge domain="engagement_mode" value={engagement.mode} />
                 <SemanticBadge domain="engagement" value={engagement.status} />
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight">{engagement.name}</h1>
+              <h1 className="text-2xl font-medium tracking-tight">{engagement.name}</h1>
               <p className="text-sm text-muted-foreground font-mono">{engagement.id}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

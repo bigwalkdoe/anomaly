@@ -91,8 +91,8 @@ export default function FindingDetailPage() {
               Back to findings
             </Link>
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Triage</p>
-              <h1 className="text-2xl font-semibold tracking-tight">Finding detail</h1>
+              <p className="text-xs font-medium text-muted-foreground">Triage</p>
+              <h1 className="text-2xl font-medium tracking-tight">Finding detail</h1>
             </div>
           </div>
 

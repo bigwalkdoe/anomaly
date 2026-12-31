@@ -144,10 +144,10 @@ function DashboardContent() {
     <DashboardShell>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-xs font-medium text-muted-foreground">
             Overview
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Dashboard</h1>
           <p className="text-sm text-muted-foreground">
             Monitor engagements, findings, and execution activity across Anomaly.
           </p>
@@ -181,7 +181,7 @@ function DashboardContent() {
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {card.title}
                 </CardTitle>
-                <div className="text-2xl font-semibold tracking-tight text-foreground">
+                <div className="text-2xl font-medium tracking-tight text-foreground">
                   {card.value}
                 </div>
               </div>

@@ -86,8 +86,8 @@ function NewRunForm() {
             Back to runs
           </Link>
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Runs</p>
-            <h1 className="text-2xl font-semibold tracking-tight">New run</h1>
+            <p className="text-xs font-medium text-muted-foreground">Runs</p>
+            <h1 className="text-2xl font-medium tracking-tight">New run</h1>
             <p className="text-sm text-muted-foreground">Enqueue a tool run within an engagement scope.</p>
           </div>
         </div>

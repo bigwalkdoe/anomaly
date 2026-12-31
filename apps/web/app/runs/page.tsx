@@ -78,10 +78,10 @@ export default function RunsPage() {
         <main className="md:ml-64 p-4 pt-6 md:p-8">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Execution
               </p>
-              <h1 className="text-2xl font-semibold tracking-tight">Runs</h1>
+              <h1 className="text-2xl font-medium tracking-tight">Runs</h1>
               <p className="text-sm text-muted-foreground">
                 Monitor tool execution status and scope signals.
               </p>

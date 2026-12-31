@@ -40,8 +40,8 @@ export default function SettingsPage() {
         <Sidebar />
         <main className="md:ml-64 p-4 pt-6 md:p-8">
           <div className="mb-8 space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Account</p>
-            <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+            <p className="text-xs font-medium text-muted-foreground">Account</p>
+            <h1 className="text-2xl font-medium tracking-tight">Settings</h1>
             <p className="text-sm text-muted-foreground">Account and platform context for this session.</p>
           </div>
 

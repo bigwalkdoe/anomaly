@@ -13,7 +13,7 @@ export function Navbar() {
       <div className="flex flex-1 items-center justify-between px-4 py-3">
         <Link
           href="/"
-          className="flex items-center gap-2 font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+          className="flex items-center gap-2 font-medium tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
         >
           <ShieldCheck className="h-5 w-5 text-primary" />
           <span>Anomaly</span>

@@ -116,7 +116,7 @@ function Brand() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2.5 rounded-md px-2 py-1 font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-2.5 rounded-md px-2 py-1 font-medium tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-primary">
         <Shield className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function Sidebar() {
     <>
       <div
         className={cn(
-          "fixed inset-0 z-40 bg-background/80 backdrop-blur-sm transition-opacity md:hidden",
+          "fixed inset-0 z-40 bg-background transition-opacity md:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
         )}
         aria-hidden="true"
@@ -205,7 +205,7 @@ export function TopNav({ user }: { user?: { name?: string; email?: string } }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:pl-[17rem] md:pr-6">
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background px-4 md:pl-[17rem] md:pr-6">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -218,7 +218,7 @@ export function TopNav({ user }: { user?: { name?: string; email?: string } }) {
         </button>
         <div className="hidden min-w-0 md:block">
           <p className="truncate text-sm font-medium text-foreground">Security Operations</p>
-          <p className="truncate text-xs text-muted-foreground">Engagements, findings, and runs</p>
+          <p className="truncate text-xs text-muted-foreground">Engagements, findings, runs</p>
         </div>
         <div className="flex items-center gap-2 md:hidden">
           <Shield className="h-4 w-4 text-primary" aria-hidden="true" />

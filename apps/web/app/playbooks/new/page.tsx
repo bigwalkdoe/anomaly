@@ -70,8 +70,8 @@ export default function NewPlaybookPage() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to playbooks
             </Link>
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Playbooks</p>
-              <h1 className="text-2xl font-semibold tracking-tight">New playbook</h1>
+              <p className="text-xs font-medium text-muted-foreground">Playbooks</p>
+              <h1 className="text-2xl font-medium tracking-tight">New playbook</h1>
               <p className="text-sm text-muted-foreground">Define a multi-step workflow for an engagement.</p>
             </div>
           </div>

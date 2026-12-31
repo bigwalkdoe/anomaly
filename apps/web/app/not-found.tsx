@@ -10,7 +10,7 @@ export default function NotFound() {
           <Shield className="h-5 w-5" aria-hidden="true" />
         </div>
         <p className="text-sm font-medium text-muted-foreground">404</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+        <h1 className="mt-1 text-2xl font-medium tracking-tight text-foreground">
           Page not found
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">

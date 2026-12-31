@@ -57,7 +57,7 @@ function LoginForm() {
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card text-primary shadow-sm">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Anomaly</h1>
+          <h1 className="text-2xl font-medium tracking-tight text-foreground">Anomaly</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Sign in to the security operations console
           </p>

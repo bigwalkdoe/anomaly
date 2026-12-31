@@ -63,8 +63,8 @@ export default function NewSchedulePage() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to schedules
             </Link>
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Schedules</p>
-              <h1 className="text-2xl font-semibold tracking-tight">New schedule</h1>
+              <p className="text-xs font-medium text-muted-foreground">Schedules</p>
+              <h1 className="text-2xl font-medium tracking-tight">New schedule</h1>
               <p className="text-sm text-muted-foreground">Create a recurring run for an engagement.</p>
             </div>
           </div>

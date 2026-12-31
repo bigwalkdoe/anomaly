@@ -18,7 +18,7 @@ export default function Error({
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive">
           <AlertCircle className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+        <h1 className="text-xl font-medium tracking-tight text-foreground">
           Something went wrong
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">

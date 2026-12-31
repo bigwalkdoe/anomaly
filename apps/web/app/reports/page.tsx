@@ -70,10 +70,10 @@ export default function ReportsPage() {
         <Sidebar />
         <main className="md:ml-64 p-4 pt-6 md:p-8">
           <div className="mb-8 space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Deliverables
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
+            <h1 className="text-2xl font-medium tracking-tight">Reports</h1>
             <p className="text-sm text-muted-foreground">
               Generate engagement reports from findings and evidence.
             </p>

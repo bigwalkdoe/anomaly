@@ -84,10 +84,10 @@ function CompliancePageInner() {
       <main className="md:ml-64 p-4 pt-6 md:p-8">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Governance
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight">Compliance</h1>
+            <h1 className="text-2xl font-medium tracking-tight">Compliance</h1>
             <p className="text-sm text-muted-foreground">
               Framework coverage and gap analysis per engagement.
             </p>
@@ -125,7 +125,7 @@ function CompliancePageInner() {
             <CardHeader>
               <CardTitle className="text-base">Frameworks</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-semibold tracking-tight">
+            <CardContent className="text-2xl font-medium tracking-tight">
               {frameworks.length}
             </CardContent>
           </Card>
@@ -133,7 +133,7 @@ function CompliancePageInner() {
             <CardHeader>
               <CardTitle className="text-base">Avg coverage</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-semibold tracking-tight">
+            <CardContent className="text-2xl font-medium tracking-tight">
               {Math.round(totalCoverage * 100)}%
             </CardContent>
           </Card>
@@ -141,7 +141,7 @@ function CompliancePageInner() {
             <CardHeader>
               <CardTitle className="text-base">Open findings</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-semibold tracking-tight">
+            <CardContent className="text-2xl font-medium tracking-tight">
               {Object.values(scores).reduce((a, s) => a + s.open_findings, 0)}
             </CardContent>
           </Card>

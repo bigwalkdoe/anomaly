@@ -85,8 +85,8 @@ export default function PlaybooksPage() {
         <main className="md:ml-64 p-4 pt-6 md:p-8">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Automation</p>
-              <h1 className="text-2xl font-semibold tracking-tight">Playbooks</h1>
+              <p className="text-xs font-medium text-muted-foreground">Automation</p>
+              <h1 className="text-2xl font-medium tracking-tight">Playbooks</h1>
               <p className="text-sm text-muted-foreground">Multi-step tool workflows scoped to an engagement.</p>
             </div>
             <Button asChild><Link href="/playbooks/new"><Plus className="h-4 w-4" aria-hidden="true" />New playbook</Link></Button>

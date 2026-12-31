@@ -61,8 +61,8 @@ export default function RunDetailPage() {
               Back to runs
             </Link>
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Execution</p>
-              <h1 className="text-2xl font-semibold tracking-tight">Run detail</h1>
+              <p className="text-xs font-medium text-muted-foreground">Execution</p>
+              <h1 className="text-2xl font-medium tracking-tight">Run detail</h1>
             </div>
           </div>
 

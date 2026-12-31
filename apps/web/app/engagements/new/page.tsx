@@ -66,10 +66,10 @@ export default function NewEngagementPage() {
               Back to engagements
             </Link>
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Engagements
               </p>
-              <h1 className="text-2xl font-semibold tracking-tight">New engagement</h1>
+              <h1 className="text-2xl font-medium tracking-tight">New engagement</h1>
               <p className="text-sm text-muted-foreground">
                 Define the engagement and create a tracked workspace.
               </p>
